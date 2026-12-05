@@ -1,0 +1,14 @@
+{
+  "name": "toffu",
+  "description": "Toffu's Claude plugin: the Toffu AI marketing MCP server plus agency skills.",
+  "owner": {
+    "name": "Toffu AI",
+    "url": "https://toffu.ai"
+  },
+  "plugins": [
+    {
+      "name": "toffu",
+      "source": "./"
+    }
+  ]
+}

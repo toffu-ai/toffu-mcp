@@ -1,0 +1,15 @@
+{
+  "name": "toffu",
+  "displayName": "Toffu",
+  "version": "1.0.0",
+  "description": "AI marketing agent for agencies: audit ad accounts, build weekly client reports, pace budgets and make safe bulk edits across Google, Meta, LinkedIn, TikTok, Microsoft and 10+ more ad platforms.",
+  "author": { "name": "Toffu AI", "url": "https://toffu.ai" },
+  "homepage": "https://toffu.ai/agents",
+  "repository": "https://github.com/toffu-ai/toffu-mcp",
+  "license": "MIT",
+  "keywords": ["marketing", "ads", "google-ads", "meta-ads", "linkedin-ads", "ppc", "agency", "reporting"],
+  "documentationUrl": "https://toffu.ai/agents",
+  "supportUrl": "https://toffu.ai/agents",
+  "privacyPolicyUrl": "https://toffu.ai/privacy",
+  "termsOfServiceUrl": "https://toffu.ai/terms"
+}
