@@ -1,0 +1,20 @@
+{
+  "$schema": "https://cursor.com/schemas/cursor-plugin/plugin.json",
+  "name": "toffu",
+  "displayName": "Toffu",
+  "version": "1.0.0",
+  "description": "Connect Cursor to your ad accounts through Toffu's hosted MCP server: read Google, Meta and LinkedIn Ads performance, check account health, and stage campaign changes that run only after you confirm.",
+  "author": {
+    "name": "Toffu",
+    "email": "support@toffu.ai"
+  },
+  "publisher": "Toffu",
+  "homepage": "https://toffu.ai/agents",
+  "repository": "https://github.com/toffu-ai/toffu-mcp",
+  "license": "MIT",
+  "logo": "assets/toffu-logo.png",
+  "category": "marketing",
+  "keywords": ["toffu", "mcp", "marketing", "advertising", "google-ads", "meta-ads", "linkedin-ads", "analytics", "ppc"],
+  "tags": ["marketing", "advertising", "analytics", "mcp"],
+  "mcpServers": "./.cursor-plugin/mcp.json"
+}
