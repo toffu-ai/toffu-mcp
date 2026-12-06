@@ -51,6 +51,19 @@ Generic client config (Claude Desktop, Cursor, etc.):
 Toffu also supports OAuth 2.1 + PKCE with Dynamic Client Registration for
 clients that prefer a consent flow.
 
+## Claude plugin
+
+This repo is also a Claude plugin: the Toffu MCP server (OAuth sign-in) plus five
+agency skills: `account-audit`, `weekly-client-report`, `budget-pacing`,
+`safe-bulk-edit` and `creative-review`.
+
+```
+/plugin install toffu --marketplace toffu-ai/toffu-mcp
+```
+
+Or in two steps: `/plugin marketplace add toffu-ai/toffu-mcp`, then
+`/plugin install toffu@toffu`.
+
 ## CLI
 
 For local agents and terminals: `npx toffu signup`, then `npx toffu ask "<task>"`. See [cli/](cli/README.md).
