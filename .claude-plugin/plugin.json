@@ -11,6 +11,7 @@
   "repository": "https://github.com/toffu-ai/toffu-mcp",
   "license": "MIT",
   "privacyPolicyUrl": "https://toffu.ai/privacy",
+  "icon": "assets/toffu-logo.png",
   "keywords": [
     "toffu",
     "mcp",
