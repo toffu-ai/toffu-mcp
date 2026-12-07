@@ -1,0 +1,25 @@
+{
+  "name": "toffu",
+  "owner": {
+    "name": "Toffu",
+    "email": "support@toffu.ai"
+  },
+  "metadata": {
+    "description": "Toffu's Claude Code plugin: the hosted Toffu MCP server for ads, analytics and campaigns.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "toffu",
+      "source": "./",
+      "description": "AI marketing platform your agent runs end to end: ad performance, account health and staged campaign changes across Google, Meta, LinkedIn and more.",
+      "version": "1.0.0",
+      "author": { "name": "Toffu", "email": "support@toffu.ai" },
+      "homepage": "https://toffu.ai/agents",
+      "repository": "https://github.com/toffu-ai/toffu-mcp",
+      "license": "MIT",
+      "category": "marketing",
+      "keywords": ["marketing", "advertising", "google-ads", "meta-ads", "linkedin-ads", "analytics"]
+    }
+  ]
+}

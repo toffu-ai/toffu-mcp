@@ -1,0 +1,20 @@
+{
+  "name": "toffu",
+  "version": "1.0.0",
+  "description": "Connect Claude Code to your ad accounts through Toffu's hosted MCP server: read Google, Meta and LinkedIn Ads performance, check account health, and stage campaign changes that run only after you confirm.",
+  "author": {
+    "name": "Toffu",
+    "email": "support@toffu.ai",
+    "url": "https://toffu.ai"
+  },
+  "homepage": "https://toffu.ai/agents",
+  "repository": "https://github.com/toffu-ai/toffu-mcp",
+  "license": "MIT",
+  "keywords": ["toffu", "mcp", "marketing", "advertising", "seo", "google-ads", "meta-ads", "linkedin-ads", "analytics", "ppc"],
+  "mcpServers": {
+    "toffu": {
+      "type": "http",
+      "url": "https://mcp.toffu.ai/mcp"
+    }
+  }
+}
