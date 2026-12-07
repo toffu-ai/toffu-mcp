@@ -51,6 +51,25 @@ Generic client config (Claude Desktop, Cursor, etc.):
 Toffu also supports OAuth 2.1 + PKCE with Dynamic Client Registration for
 clients that prefer a consent flow.
 
+## One URL per ad platform
+
+Each ad platform also has its own endpoint. Its tools are scoped to that
+platform, and every platform shares one Toffu sign-in. Each folder has the
+install config for each client, the tool list and example prompts.
+
+| Platform | Endpoint and setup |
+| --- | --- |
+| Google Ads | [`https://mcp.toffu.ai/mcp/google-ads`](google-ads-mcp/README.md) |
+| Meta Ads | [`https://mcp.toffu.ai/mcp/meta-ads`](meta-ads-mcp/README.md) |
+| LinkedIn Ads | [`https://mcp.toffu.ai/mcp/linkedin-ads`](linkedin-ads-mcp/README.md) |
+| Microsoft Ads | [`https://mcp.toffu.ai/mcp/microsoft-ads`](microsoft-ads-mcp/README.md) |
+| TikTok Ads | [`https://mcp.toffu.ai/mcp/tiktok-ads`](tiktok-ads-mcp/README.md) |
+| DV360 | [`https://mcp.toffu.ai/mcp/dv360`](dv360-mcp/README.md) |
+| Reddit Ads | [`https://mcp.toffu.ai/mcp/reddit-ads`](reddit-ads-mcp/README.md) |
+| X Ads | [`https://mcp.toffu.ai/mcp/x-ads`](x-ads-mcp/README.md) |
+| Pinterest Ads | [`https://mcp.toffu.ai/mcp/pinterest-ads`](pinterest-ads-mcp/README.md) |
+
+
 ## CLI
 
 For local agents and terminals: `npx toffu signup`, then `npx toffu ask "<task>"`. See [cli/](cli/README.md).
