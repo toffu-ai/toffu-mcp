@@ -34,6 +34,13 @@ claude mcp add --transport http toffu https://mcp.toffu.ai/mcp \
   --header "Authorization: Bearer <api_key>"
 ```
 
+Claude Code plugin (the server and the 8 [skills](#agent-skills); signs in with OAuth on first use):
+
+```
+/plugin marketplace add toffu-ai/toffu-mcp
+/plugin install toffu@toffu
+```
+
 Generic client config (Claude Desktop, Cursor, etc.):
 
 ```json
