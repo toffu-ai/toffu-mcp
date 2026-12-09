@@ -1,0 +1,33 @@
+{
+  "name": "toffu",
+  "version": "1.0.0",
+  "description": "Toffu's hosted MCP server and 8 ad skills for Claude Code: read Google, Meta, LinkedIn, TikTok and other ad account performance, find spend anomalies, report pacing, review creative fatigue, and stage campaign changes that run only after you confirm.",
+  "author": {
+    "name": "Toffu",
+    "email": "support@toffu.ai",
+    "url": "https://toffu.ai"
+  },
+  "homepage": "https://toffu.ai/agents",
+  "repository": "https://github.com/toffu-ai/toffu-mcp",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://toffu.ai/privacy",
+  "icon": "assets/toffu-logo.png",
+  "keywords": [
+    "toffu",
+    "mcp",
+    "marketing",
+    "advertising",
+    "google-ads",
+    "meta-ads",
+    "linkedin-ads",
+    "analytics",
+    "ppc",
+    "skills"
+  ],
+  "mcpServers": {
+    "toffu": {
+      "type": "http",
+      "url": "https://mcp.toffu.ai/mcp"
+    }
+  }
+}
