@@ -7,7 +7,7 @@ Use the Toffu tools. Never apply a change the user has not confirmed.
 
 The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and read the user's live ad accounts. If they are not loaded, connect the server first: https://github.com/toffu-ai/toffu-mcp#connect
 
-1. Call `get_account_context`. If a platform has several accounts, ask which one. Pass the ids as `account_ids` to `query_campaign_performance`, and as `account_id` to the other tools.
+1. Call `get_account_context`. If a platform has several accounts, ask which one. Pass them to `query_campaign_performance` as `account_ids`, a map such as `{"google_ads": "1234567890"}`, and to the other tools as `platform` and `account_id`.
 2. Read data with `query_campaign_performance` (daily rows: `time_increment` "1"), `list_campaigns`, `list_ad_sets` and `list_ads`.
 3. To change something, call `propose_update_campaign`, `propose_update_ad_set` or `propose_update_ad`, and show the preview. Call `apply_change` only after the user confirms that change.
 
@@ -59,6 +59,6 @@ Search terms, keywords, Quality Score and extensions are not readable here. Say 
 - **Headlines: hard cap 30 characters each (including spaces and punctuation).** Count before output. Never propose, suggest, or display a headline over 30 chars, even in chat. Regenerate until every headline fits.
 - **Descriptions: hard cap 90 characters each (including spaces and punctuation).** Count before output. Same rule: regenerate, do not truncate or "round up to fit later".
 - Provide 3-15 headlines and 2-4 descriptions per RSA.
-- Avoid em-dashes; use periods or commas. They consume characters and inflate counts.
+- Prefer periods or commas to em-dashes; short punctuation leaves more room under the cap.
 - When presenting copy in tables/markdown, include a Chars column so the limit is auditable at a glance.
 - If the user adds extra constraints (banned words, no price/budget mentions, theme focus), apply them on top of the length caps; never let added constraints push you over the caps.

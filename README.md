@@ -78,7 +78,7 @@ install config for each client, the tool list and example prompts.
 
 `skills/` holds 8 marketing skills for Claude Code, Cursor, Codex and other
 agents. Each one reads the user's live ad accounts through the Toffu tools
-above, and proposes changes that run only after the user confirms them.
+(see [Tools](#tools)), and proposes changes that run only after the user confirms them.
 
 ```bash
 npx skills add toffu-ai/toffu-mcp

@@ -7,7 +7,7 @@ Use the Toffu tools. Never apply a change the user has not confirmed.
 
 The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and read the user's live ad accounts. If they are not loaded, connect the server first: https://github.com/toffu-ai/toffu-mcp#connect
 
-1. Call `get_account_context`. If a platform has several accounts, ask which one. Pass the ids as `account_ids` to `query_campaign_performance`, and as `account_id` to the other tools.
+1. Call `get_account_context`. If a platform has several accounts, ask which one. Pass them to `query_campaign_performance` as `account_ids`, a map such as `{"google_ads": "1234567890"}`, and to the other tools as `platform` and `account_id`.
 2. Read data with `query_campaign_performance` (daily rows: `time_increment` "1"), `list_campaigns`, `list_ad_sets` and `list_ads`.
 3. To change something, call `propose_update_campaign`, `propose_update_ad_set` or `propose_update_ad`, and show the preview. Call `apply_change` only after the user confirms that change.
 
@@ -32,13 +32,13 @@ Weekday-aware comparison matters. Saturday spend is structurally different from 
 1. Pull yesterday's per-campaign spend for every active account in scope. Same for the prior 14 days.
 2. For each (account, campaign), compute the weekday-matched median (e.g., last 2 Tuesdays if yesterday was Tuesday).
 3. Apply the three rules above.
-4. Cross-reference against status changes: if `effective_status` flipped to PAUSED in the last 24h, the drop is operator-induced — note it as "paused yesterday at HH:MM by <user>" rather than as an anomaly.
+4. Cross-reference against status: if `list_campaigns` shows a campaign paused now, report its drop as "paused now", not as an anomaly.
 
 ## Output format
 
 Three sections, in this order:
 
-**Critical (act today)**: drops to zero on accounts spending > $200/day. Bullet per anomaly with the diagnostic ("budget exhausted at 14:32 — raise budget" / "ad account disapproved — check Business Manager").
+**Critical (act today)**: drops to zero on accounts spending > $200/day. Bullet per anomaly with the diagnostic ("spend hit the daily budget: raise it" / "no delivery: check the account's status and billing").
 
 **High (review today)**: spikes above 1.5x median, absolute delta > $500.
 
@@ -50,5 +50,5 @@ Lead with the headline: "X critical, Y high, Z watch. Total unexpected spend yes
 
 - New campaigns don't have 14 days of history. Skip them or flag as "new — no baseline" — don't false-positive every launch.
 - Account-level vs campaign-level: detect at campaign level so a budget shift between two campaigns in the same account isn't reported as both a spike AND a drop.
-- Currency mixing kills the dollar-threshold logic. Convert everything to the agency's reporting currency before applying $100/$500 cutoffs.
+- Currency mixing kills the dollar-threshold logic. Apply the $100/$500 cutoffs per currency (or ask the user for an exchange rate), and never sum spend across currencies.
 - Don't alert on weekend spend dropping. Most accounts intentionally taper. Use weekday-matched medians.

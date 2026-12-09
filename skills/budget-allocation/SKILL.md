@@ -7,7 +7,7 @@ Use the Toffu tools. Never apply a change the user has not confirmed.
 
 The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and read the user's live ad accounts. If they are not loaded, connect the server first: https://github.com/toffu-ai/toffu-mcp#connect
 
-1. Call `get_account_context`. If a platform has several accounts, ask which one. Pass the ids as `account_ids` to `query_campaign_performance`, and as `account_id` to the other tools.
+1. Call `get_account_context`. If a platform has several accounts, ask which one. Pass them to `query_campaign_performance` as `account_ids`, a map such as `{"google_ads": "1234567890"}`, and to the other tools as `platform` and `account_id`.
 2. Read data with `query_campaign_performance` (daily rows: `time_increment` "1"), `list_campaigns`, `list_ad_sets` and `list_ads`.
 3. To change something, call `propose_update_campaign`, `propose_update_ad_set` or `propose_update_ad`, and show the preview. Call `apply_change` only after the user confirms that change.
 
@@ -16,7 +16,7 @@ The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and 
 ## Portfolio Budget Approach
 - Treat total paid media budget as a single portfolio, not siloed channel budgets.
 - Allocate based on marginal ROAS: shift dollars from channels with declining returns to channels with headroom.
-- Rebalance monthly at minimum, weekly during peak periods or launches.
+- Review the split at least monthly, and weekly during peaks or launches.
 
 ## Diminishing Returns Curves
 - Every channel hits diminishing returns. Plot spend vs conversions to identify the inflection point.

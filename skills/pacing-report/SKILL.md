@@ -7,7 +7,7 @@ Use the Toffu tools. Never apply a change the user has not confirmed.
 
 The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and read the user's live ad accounts. If they are not loaded, connect the server first: https://github.com/toffu-ai/toffu-mcp#connect
 
-1. Call `get_account_context`. If a platform has several accounts, ask which one. Pass the ids as `account_ids` to `query_campaign_performance`, and as `account_id` to the other tools.
+1. Call `get_account_context`. If a platform has several accounts, ask which one. Pass them to `query_campaign_performance` as `account_ids`, a map such as `{"google_ads": "1234567890"}`, and to the other tools as `platform` and `account_id`.
 2. Read data with `query_campaign_performance` (daily rows: `time_increment` "1"), `list_campaigns`, `list_ad_sets` and `list_ads`.
 3. To change something, call `propose_update_campaign`, `propose_update_ad_set` or `propose_update_ad`, and show the preview. Call `apply_change` only after the user confirms that change.
 
@@ -19,7 +19,7 @@ Use when the user asks "how are we pacing", "are we on budget", "month-to-date p
 
 ## Inputs
 
-- The monthly budget per account or per channel (the user supplies; if missing, ask once or pull from a stored budgets sheet).
+- The monthly budget per account or per channel (the user supplies it; if missing, ask once).
 - Today's date and the month-to-date (MTD) actual spend per account or channel.
 - The number of days elapsed and the number of days remaining in the month.
 
@@ -50,7 +50,7 @@ End with a 3-line "what to do this week" section listing concrete moves (raise X
 ## Pitfalls
 
 - Calendar months have different lengths. Always use the actual `days_in_month` for the month being reported, not 30.
-- A campaign launched on the 10th has different "expected pace" than one running since the 1st. If launch dates differ from month-start, use `days_since_campaign_start` instead of `days_elapsed`. Note this on the row.
+- A campaign launched on the 10th has different "expected pace" than one running since the 1st. If launch dates differ from month-start, count the days from the first date with spend in the daily rows instead of `days_elapsed`. Note this on the row.
 - Weekend tapering: most accounts spend less on Sat-Sun. A simple linear pace will read "underpacing" Friday morning and "overpacing" Monday morning. State the projection as "linear" so the reader knows it's not seasonality-aware.
 - If the budget is "as much as profitable" rather than a fixed cap, pacing is the wrong report — use ROAS-vs-target instead.
 - Currency: convert MTD spend to the budget's currency, not the other way around. Otherwise the budget moves between reports.

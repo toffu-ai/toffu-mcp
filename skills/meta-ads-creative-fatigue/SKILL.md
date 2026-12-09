@@ -7,7 +7,7 @@ Use the Toffu tools. Never apply a change the user has not confirmed.
 
 The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and read the user's live ad accounts. If they are not loaded, connect the server first: https://github.com/toffu-ai/toffu-mcp#connect
 
-1. Call `get_account_context`. If a platform has several accounts, ask which one. Pass the ids as `account_ids` to `query_campaign_performance`, and as `account_id` to the other tools.
+1. Call `get_account_context`. If a platform has several accounts, ask which one. Pass them to `query_campaign_performance` as `account_ids`, a map such as `{"google_ads": "1234567890"}`, and to the other tools as `platform` and `account_id`.
 2. Read data with `query_campaign_performance` (daily rows: `time_increment` "1"), `list_campaigns`, `list_ad_sets` and `list_ads`.
 3. To change something, call `propose_update_campaign`, `propose_update_ad_set` or `propose_update_ad`, and show the preview. Call `apply_change` only after the user confirms that change.
 
@@ -19,7 +19,7 @@ Use when the user asks "which ads are tired", "what should we refresh", "why is 
 
 ## Signal stack (all three must be checked, not just frequency)
 
-1. **Frequency**: lifetime impressions per unique reached user. Pull `frequency` from the ad-level insights. Flag at >= 3.0 for prospecting, >= 5.0 for retargeting.
+1. **Frequency**: impressions per unique reached user over the last 30 days. Read `frequency` from the 30-day ad rows. Flag at >= 3.0 for prospecting, >= 5.0 for retargeting.
 2. **CTR decay**: compare last-7-day CTR to trailing-30-day CTR. Decay >= 25% is a fatigue signal even when frequency is fine.
 3. **CPA drift**: last-7-day CPA vs trailing-30-day CPA. Drift >= 30% upward, with conversions > 0 in both windows, confirms fatigue. Drift on a base of 0 conversions is noise.
 
@@ -27,10 +27,10 @@ A single signal is suggestive. Two signals = confirmed fatigue. Three = act toda
 
 ## Procedure
 
-1. Pull ad-level insights for the date range with fields: `ad_id`, `ad_name`, `impressions`, `reach`, `frequency`, `clicks`, `ctr`, `spend`, `actions`, `cost_per_action_type`. Group by ad.
-2. Compute the three signals per ad. Use date_preset=last_7d and last_30d in two calls.
-3. Cross-reference with `effective_status` — exclude PAUSED/ARCHIVED ads from the "act today" list.
-4. Output one row per ad with: name, lifetime spend, last-7d CTR, 30d CTR, % CTR change, last-7d CPA, 30d CPA, % CPA change, frequency, signal count (0-3), recommendation.
+1. Call `query_campaign_performance` twice with `level` "ad" and `platforms` ["meta_ads"]: once with `start_date`/`end_date` for the last 7 days, once for the last 30. Each row has `ad_id`, `ad_name`, `spend`, `impressions`, `reach`, `frequency`, `clicks` and `conversions`. Group by ad.
+2. Compute the three signals per ad: CTR = clicks / impressions, CPA = spend / conversions.
+3. Read each ad's status from `list_ads`, and leave paused or archived ads out of the "act today" list.
+4. Output one row per ad with: name, 30-day spend, last-7d CTR, 30d CTR, % CTR change, last-7d CPA, 30d CPA, % CPA change, frequency, signal count (0-3), recommendation.
 
 ## Recommendations vocabulary
 
