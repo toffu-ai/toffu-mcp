@@ -51,6 +51,10 @@ Generic client config (Claude Desktop, Cursor, etc.):
 Toffu also supports OAuth 2.1 + PKCE with Dynamic Client Registration for
 clients that prefer a consent flow.
 
+Rakazo and other [Agent Plugins](https://agent-plugins.org) hosts read
+`plugin.json` and `mcp.json` at the repository root. They hold no secret:
+after install, click **Sign in** and Toffu's OAuth flow connects your account.
+
 ## One URL per ad platform
 
 Each ad platform also has its own endpoint. Its tools are scoped to that
