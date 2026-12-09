@@ -15,6 +15,8 @@ The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and 
 
 # Cross-Channel Spend Anomaly Detection
 
+The numbers below are starting points, not platform rules: tune them to the account and say so when you use them.
+
 Use when the user asks "anything weird in spend yesterday", "did anything spike", "is everything pacing", "anomalies", or wants a daily morning sanity check across Google Ads, Meta Ads, LinkedIn Ads, TikTok Ads. This is the first thing an agency lead checks before standup.
 
 ## What counts as an anomaly

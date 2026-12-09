@@ -15,6 +15,8 @@ There is no budgets sheet here: ask the user for the monthly budget per account 
 
 # Mid-Month Pacing Report
 
+The numbers below are starting points, not platform rules: tune them to the account and say so when you use them.
+
 Use when the user asks "how are we pacing", "are we on budget", "month-to-date pacing", "will we hit budget", or wants a report to send a client mid-month. Agency clients ask this every two weeks. Automating it is a recurring time saver.
 
 ## Inputs

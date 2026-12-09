@@ -15,11 +15,13 @@ Pull ad rows with `query_campaign_performance` `level` "ad" and `platforms` ["me
 
 # Meta Ads Creative Fatigue Detection
 
+The numbers below are starting points, not platform rules: tune them to the account and say so when you use them.
+
 Use when the user asks "which ads are tired", "what should we refresh", "why is performance dropping", "creative fatigue audit", or wants a kill/keep/refresh recommendation per ad.
 
 ## Signal stack (all three must be checked, not just frequency)
 
-1. **Frequency**: impressions per unique reached user over the last 30 days. Read `frequency` from the 30-day ad rows. Flag at >= 3.0 for prospecting, >= 5.0 for retargeting.
+1. **Frequency**: impressions per unique reached user over the last 30 days. Read `frequency` from the 30-day ad rows. Flag at >= 3.0 for prospecting, >= 5.0 for retargeting (ask the user which ad sets are retargeting if the names do not say).
 2. **CTR decay**: compare last-7-day CTR to trailing-30-day CTR. Decay >= 25% is a fatigue signal even when frequency is fine.
 3. **CPA drift**: last-7-day CPA vs trailing-30-day CPA. Drift >= 30% upward, with conversions > 0 in both windows, confirms fatigue. Drift on a base of 0 conversions is noise.
 
@@ -36,12 +38,12 @@ A single signal is suggestive. Two signals = confirmed fatigue. Three = act toda
 
 - **Keep**: 0 signals, performance flat or improving.
 - **Watch**: 1 signal, frequency under threshold. Re-audit in 7 days.
-- **Refresh creative**: 2 signals. Same offer/audience, new hook/visual. Don't pause yet — duplicate first.
-- **Kill**: 3 signals OR spend > 2x target CPA in last 7 days with no conversions. Pause and reallocate budget.
+- **Refresh creative**: 2 signals. Same offer/audience, new hook/visual. Don't pause yet: propose a new ad next to it.
+- **Kill**: 3 signals OR spend > 2x target CPA in last 7 days with no conversions. Propose a pause and a budget move; apply them only after the user confirms.
 
 ## Pitfalls
 
 - Don't act on frequency alone for retargeting. High frequency on a tight retargeting pool is expected.
-- Don't compare CTR across placements. Reels CTR is structurally lower than Feed; use placement-stratified breakdowns when the ad is mixed-placement.
+- CTR differs by placement. For an ad that runs on several placements, compare CTR within each placement (the `breakdowns` argument of `query_campaign_performance`).
 - Don't kill an ad with high frequency and stable CTR/CPA. Saturation, not fatigue, is the diagnosis. Expand audience instead.
-- Always present the data as a sortable table, sorted by signal count descending then spend descending.
+- Present the data as a table, sorted by signal count, then by spend, both descending.

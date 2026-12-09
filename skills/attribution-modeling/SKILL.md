@@ -13,6 +13,8 @@ The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and 
 
 # Marketing Attribution Methodology
 
+The numbers below are starting points, not platform rules: tune them to the account and say so when you use them.
+
 ## Attribution Model Comparison
 
 ### Rule-Based Models
@@ -53,5 +55,5 @@ The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and 
 
 ## Attribution Window Selection
 - Shorter windows (7-day click) are more conservative but may undercount longer journeys.
-- Longer windows (28-day click) capture more conversions but include more noise.
-- Match the window to your typical sales cycle. B2C impulse: 7-day. B2B consideration: 28-90 day.
+- Longer windows capture more conversions but include more noise. Meta offers 1-day and 7-day click windows; Google Ads lets you set 1 to 90 days.
+- Match the window to your typical sales cycle: short for impulse buys, the longest the platform allows for long B2B cycles.

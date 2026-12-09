@@ -13,6 +13,8 @@ The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and 
 
 # Meta Ads Optimization Framework
 
+The numbers below are starting points, not platform rules: tune them to the account and say so when you use them.
+
 ## Creative Testing Methodology
 - **Dynamic creative**: give Meta several headlines, images or videos and primary texts (Meta allows up to 5 headlines, 5 texts and 10 images or videos); it tests the combinations.
 - **Manual A/B testing**: isolate one variable (image, headline, CTA). Run with equal budget splits.
@@ -41,12 +43,12 @@ The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and 
 - Create placement-specific assets: 9:16 for Stories/Reels, 1:1 for Feed, 16:9 for in-stream.
 
 ## Conversion API (CAPI)
-- Server-side tracking is mandatory for accurate attribution post-iOS 14.5.
+- Since iOS 14.5 the pixel alone misses many conversions; add server-side events through the Conversions API.
 - Implement via partner integration (Shopify, GTM server-side) or direct API.
 - Deduplicate events between pixel and CAPI using event_id parameter.
 - Monitor Event Match Quality score — aim for "Good" or above.
 
 ## Attribution Windows
 - Default: 7-day click, 1-day view. Suitable for most e-commerce.
-- Longer consideration cycles (B2B, high-ticket): test 28-day click attribution.
+- Meta's longest click window is 7 days; for long B2B cycles, read later conversions in your CRM or analytics.
 - Compare attribution windows to understand the true conversion lag of your funnel.

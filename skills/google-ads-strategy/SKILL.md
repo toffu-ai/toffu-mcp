@@ -15,6 +15,8 @@ Search terms, keywords, Quality Score and extensions are not readable here. Say 
 
 # Google Ads Strategy & Optimization
 
+The numbers below are starting points, not platform rules: tune them to the account and say so when you use them.
+
 ## Account Structure
 - **Branded campaigns**: isolate brand terms. These have highest ROAS and lowest CPC.
 - **Non-branded campaigns**: segment by product/service category or funnel stage.
@@ -28,10 +30,10 @@ Search terms, keywords, Quality Score and extensions are not readable here. Say 
 - Layer match types deliberately — don't run the same keyword in all three types in the same campaign.
 
 ## Bidding Strategies
-- **tCPA** (target Cost Per Acquisition): use when you have a clear CPA goal and 30+ conversions/month.
+- **tCPA** (target Cost Per Acquisition): use when you have a clear CPA goal and steady conversion history (a common rule of thumb: 30+ conversions a month).
 - **tROAS** (target Return On Ad Spend): use for e-commerce with variable order values.
 - **Maximize conversions**: good for ramping new campaigns. Transition to tCPA once data accumulates.
-- Never switch bidding strategies during high-traffic periods. Give algorithms 2-3 weeks to learn.
+- Avoid switching bidding strategies during high-traffic periods. Let a new strategy finish its learning period (Google shows its status as "Learning") before judging it.
 
 ## Quality Score Optimization
 - Three components: **expected CTR**, **ad relevance**, **landing page experience**.

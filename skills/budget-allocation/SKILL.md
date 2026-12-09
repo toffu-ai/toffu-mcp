@@ -13,6 +13,8 @@ The Toffu tools come from the Toffu MCP server (`https://mcp.toffu.ai/mcp`) and 
 
 # Cross-Channel Budget Allocation
 
+The numbers below are starting points, not platform rules: tune them to the account and say so when you use them.
+
 ## Portfolio Budget Approach
 - Treat total paid media budget as a single portfolio, not siloed channel budgets.
 - Allocate based on marginal ROAS: shift dollars from channels with declining returns to channels with headroom.
