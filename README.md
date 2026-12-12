@@ -83,7 +83,7 @@ install config for each client, the tool list and example prompts.
 
 ## Agent skills
 
-`skills/` holds 8 marketing skills for Claude Code, Cursor, Codex and other
+`skills/` holds 9 marketing skills for Claude Code, Cursor, Codex and other
 agents. Each one reads the user's live ad accounts through the Toffu tools
 (see [Tools](#tools)), and proposes changes that run only after the user confirms them.
 
@@ -101,6 +101,7 @@ npx skills add toffu-ai/toffu-mcp
 | `google-ads-strategy` | Google Ads structure, bidding and ad copy |
 | `reporting-best-practices` | Weekly, monthly or client performance reports |
 | `attribution-modeling` | Attribution models, windows and incrementality |
+| `conversion-data-check` | Whether conversion and ROAS numbers can be trusted: platforms vs store orders, value jumps, tracking gaps |
 
 ## CLI
 

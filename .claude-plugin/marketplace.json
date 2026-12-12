@@ -5,14 +5,14 @@
     "email": "support@toffu.ai"
   },
   "metadata": {
-    "description": "Toffu's Claude Code plugin: the hosted Toffu MCP server and 8 ad skills.",
+    "description": "Toffu's Claude Code plugin: the hosted Toffu MCP server and 9 ad skills.",
     "version": "1.0.0"
   },
   "plugins": [
     {
       "name": "toffu",
       "source": "./",
-      "description": "Toffu's MCP server plus 8 ad skills (spend anomalies, pacing, budget allocation, creative fatigue, reporting) across Google, Meta, LinkedIn and more.",
+      "description": "Toffu's MCP server plus 9 ad skills (spend anomalies, pacing, budget allocation, creative fatigue, reporting) across Google, Meta, LinkedIn and more.",
       "version": "1.0.0",
       "author": {
         "name": "Toffu",
