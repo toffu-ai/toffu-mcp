@@ -34,7 +34,7 @@ claude mcp add --transport http toffu https://mcp.toffu.ai/mcp \
   --header "Authorization: Bearer <api_key>"
 ```
 
-Claude Code plugin (the server and the 10 [skills](#agent-skills); signs in with OAuth on first use):
+Claude Code plugin (the server and the 11 [skills](#agent-skills); signs in with OAuth on first use):
 
 ```
 /plugin marketplace add toffu-ai/toffu-mcp
@@ -83,7 +83,7 @@ install config for each client, the tool list and example prompts.
 
 ## Agent skills
 
-`skills/` holds 10 marketing skills for Claude Code, Cursor, Codex and other
+`skills/` holds 11 marketing skills for Claude Code, Cursor, Codex and other
 agents. Each one reads the user's live ad accounts through the Toffu tools
 (see [Tools](#tools)), and proposes changes that run only after the user confirms them.
 
@@ -103,6 +103,7 @@ npx skills add toffu-ai/toffu-mcp
 | `reporting-best-practices` | Weekly, monthly or client performance reports |
 | `attribution-modeling` | Attribution models, windows and incrementality |
 | `conversion-data-check` | Whether conversion and ROAS numbers can be trusted: platforms vs store orders, value jumps, tracking gaps |
+| `year-in-review` | This year against last year by month and platform, the Black Friday weekend on matched days, and whether the two years can be compared |
 
 ## CLI
 
