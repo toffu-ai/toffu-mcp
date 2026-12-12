@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.31/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.31",
+  "version": "1.0.0",
+  "id": "b5aedba6-1763-4107-a119-a74c56bc574e",
+  "developer": {
+    "name": "Toffu",
+    "websiteUrl": "https://toffu.ai/agents",
+    "privacyUrl": "https://toffu.ai/privacy",
+    "termsOfUseUrl": "https://toffu.ai/terms"
+  },
+  "name": {
+    "short": "Toffu",
+    "full": "Toffu: AI marketing for your ad accounts"
+  },
+  "description": {
+    "short": "Read and manage Google, Meta, LinkedIn and Microsoft Ads in Copilot.",
+    "full": "Toffu connects Microsoft 365 Copilot to your ad accounts on Google Ads, Meta, LinkedIn, TikTok, Microsoft Advertising and other platforms. Ask how your campaigns performed, check account health, find spend anomalies and creative fatigue, and get budget recommendations. Every change (a budget, a status, a new campaign) is staged as a preview first and runs only after you confirm it, and you can undo it. Sign in with your Toffu account; Toffu holds the ad platform connections, so Copilot never sees your ad platform tokens."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#2F4A3A",
+  "agentConnectors": [
+    {
+      "id": "toffu",
+      "displayName": "Toffu",
+      "description": "Toffu MCP server: ad account performance, account health, and changes that run only after you confirm, across Google, Meta, LinkedIn, TikTok, Microsoft Ads and more.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://mcp.toffu.ai/mcp"
+        }
+      }
+    }
+  ]
+}
