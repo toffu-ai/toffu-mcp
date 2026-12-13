@@ -62,6 +62,16 @@ Rakazo and other [Agent Plugins](https://agent-plugins.org) hosts read
 `plugin.json` and `mcp.json` at the repository root. They hold no secret:
 after install, click **Sign in** and Toffu's OAuth flow connects your account.
 
+Google Antigravity reads `.antigravity-plugin/plugin.json` and `mcp_config.json`
+(the Toffu server and the 11 skills below). Install it from the CLI:
+
+```bash
+git clone https://github.com/toffu-ai/toffu-mcp && agy plugin install ./toffu-mcp
+```
+
+On first use, Antigravity opens Toffu's sign-in in your browser. If it does not,
+run `/mcp`, select **toffu** and choose **Authenticate**.
+
 ## One URL per ad platform
 
 Each ad platform also has its own endpoint. Its tools are scoped to that
