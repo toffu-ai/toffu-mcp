@@ -75,9 +75,10 @@ into the terminal.
 
 ### Hermes Agent
 
-Install with `hermes plugins install toffu --enable`, then sign in once with
-`hermes mcp login toffu`: the browser opens Toffu's OAuth consent, and Hermes
-stores the token. What the plugin does:
+Install with `hermes plugins install toffu-ai/toffu-mcp --enable` (or
+`hermes plugins install toffu --enable` once the Hermes plugin catalog lists
+Toffu), then sign in once with `hermes mcp login toffu`: Hermes opens Toffu's
+OAuth consent in your browser and stores the token. What the plugin does:
 
 - Every tool call goes to Toffu's hosted server at `mcp.toffu.ai`, which reads
   the ad accounts you connected in Toffu.
@@ -87,9 +88,10 @@ stores the token. What the plugin does:
   after you confirm. Toffu does not check that you confirmed, so in unattended
   runs a change can be applied without you. A change edits a live ad account
   and can change spend.
-- Hermes loads only `plugin.json`, `mcp.json` and the skills. It runs no code
-  from the repository and no background process. (The `cli/` folder is a
-  separate npm tool that the plugin does not use.)
+- Hermes installs this repository at a pinned commit and uses `plugin.json`,
+  `mcp.json` and the skills from it. The plugin runs no code and no background
+  process. (The `cli/` folder is a separate npm tool that the plugin does not
+  use.)
 - The skills hold no commands. When the server is not connected, they point to
   the connect section of this README; in Hermes that means
   `hermes mcp login toffu`. The same section also shows an API-key header and
