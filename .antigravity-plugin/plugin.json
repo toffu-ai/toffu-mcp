@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "toffu",
+  "displayName": "Toffu",
+  "version": "1.0.0",
+  "description": "Read Google, Meta, LinkedIn, TikTok and other ad account results, find spend anomalies, and stage campaign changes that run only after you confirm.",
+  "logo": "assets/toffu-logo.png",
+  "suggestedPrompts": [
+    "List my campaigns and how each did in the last 7 days",
+    "Find spend anomalies across my ad accounts this week",
+    "Propose a 10% budget increase for my top campaign"
+  ],
+  "author": {
+    "name": "Toffu",
+    "email": "support@toffu.ai",
+    "url": "https://toffu.ai"
+  },
+  "homepage": "https://toffu.ai/agents",
+  "repository": "https://github.com/toffu-ai/toffu-mcp",
+  "license": "MIT",
+  "keywords": ["toffu", "marketing", "advertising", "google-ads", "meta-ads", "linkedin-ads", "tiktok-ads", "analytics", "ppc"]
+}
