@@ -88,7 +88,8 @@ OAuth consent in your browser and stores the token. What the plugin does:
   after you confirm. Toffu does not check that you confirmed, so in unattended
   runs a change can be applied without you. A change edits a live ad account
   and can change spend.
-- Hermes installs this repository at a pinned commit and uses `plugin.json`,
+- Hermes installs this repository (from the catalog, at the commit the catalog
+  pins; from `toffu-ai/toffu-mcp`, at the latest commit) and uses `plugin.json`,
   `mcp.json` and the skills from it. The plugin runs no code and no background
   process. (The `cli/` folder is a separate npm tool that the plugin does not
   use.)
