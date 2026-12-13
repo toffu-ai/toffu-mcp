@@ -69,8 +69,9 @@ Google Antigravity reads `.antigravity-plugin/plugin.json` and `mcp_config.json`
 git clone https://github.com/toffu-ai/toffu-mcp && agy plugin install ./toffu-mcp
 ```
 
-On first use, Antigravity opens Toffu's sign-in in your browser. If it does not,
-run `/mcp`, select **toffu** and choose **Authenticate**.
+Then run `/mcp`, select the Toffu server (marked `[Auth Needed]`), choose
+**Authenticate**, finish the sign-in in your browser and paste the code back
+into the terminal.
 
 ## One URL per ad platform
 
