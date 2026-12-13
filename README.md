@@ -62,6 +62,20 @@ Rakazo and other [Agent Plugins](https://agent-plugins.org) hosts read
 `plugin.json` and `mcp.json` at the repository root. They hold no secret:
 after install, click **Sign in** and Toffu's OAuth flow connects your account.
 
+### Hermes Agent
+
+Install with `hermes plugins install toffu`, then sign in once with
+`hermes mcp login toffu`: the browser opens Toffu's OAuth consent, and Hermes
+stores the token. What the plugin does:
+
+- Every tool call goes to Toffu's hosted server at `mcp.toffu.ai`, which reads
+  the ad accounts you connected in Toffu.
+- A campaign change is stored as a preview and runs only after you confirm it
+  (`apply_change`). A confirmed change edits a live ad account and can change
+  spend.
+- The package holds configuration and skills only: no code, no shell commands,
+  no background process.
+
 ## One URL per ad platform
 
 Each ad platform also has its own endpoint. Its tools are scoped to that
