@@ -1,5 +1,5 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "toffu",
   "version": "1.0.0",
   "description": "AI marketing platform your agent runs end to end: read Google, Meta, LinkedIn, TikTok and other ad account performance, check account health, and stage campaign changes that run only after you confirm.",
