@@ -62,6 +62,17 @@ Rakazo and other [Agent Plugins](https://agent-plugins.org) hosts read
 `plugin.json` and `mcp.json` at the repository root. They hold no secret:
 after install, click **Sign in** and Toffu's OAuth flow connects your account.
 
+Google Antigravity reads `.antigravity-plugin/plugin.json` and `mcp_config.json`
+(the Toffu server and the 11 skills below). Install it from the CLI:
+
+```bash
+git clone https://github.com/toffu-ai/toffu-mcp && agy plugin install ./toffu-mcp
+```
+
+Then run `/mcp`, select the Toffu server (marked `[Auth Needed]`), choose
+**Authenticate**, finish the sign-in in your browser and paste the code back
+into the terminal.
+
 ### Hermes Agent
 
 Install with `hermes plugins install toffu`, then sign in once with
@@ -73,8 +84,9 @@ stores the token. What the plugin does:
 - A campaign change is stored as a preview and runs only after you confirm it
   (`apply_change`). A confirmed change edits a live ad account and can change
   spend.
-- The package holds configuration and skills only: no code, no shell commands,
-  no background process.
+- Hermes loads only `plugin.json`, `mcp.json` and the skills. It runs no code
+  from the repository, no shell command and no background process. (The
+  `cli/` folder is a separate npm tool that the plugin does not use.)
 
 ## One URL per ad platform
 
