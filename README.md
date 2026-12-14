@@ -34,7 +34,7 @@ claude mcp add --transport http toffu https://mcp.toffu.ai/mcp \
   --header "Authorization: Bearer <api_key>"
 ```
 
-Claude Code plugin (the server and the 12 [skills](#agent-skills); signs in with OAuth on first use):
+Claude Code plugin (the server and the 13 [skills](#agent-skills); signs in with OAuth on first use):
 
 ```
 /plugin marketplace add toffu-ai/toffu-mcp
@@ -63,7 +63,7 @@ Rakazo and other [Agent Plugins](https://agent-plugins.org) hosts read
 after install, click **Sign in** and Toffu's OAuth flow connects your account.
 
 Google Antigravity reads `.antigravity-plugin/plugin.json` and `mcp_config.json`
-(the Toffu server and the 12 skills below). Install it from the CLI:
+(the Toffu server and the 13 skills below). Install it from the CLI:
 
 ```bash
 git clone https://github.com/toffu-ai/toffu-mcp && agy plugin install ./toffu-mcp
@@ -119,7 +119,7 @@ install config for each client, the tool list and example prompts.
 
 ## Agent skills
 
-`skills/` holds 12 marketing skills for Claude Code, Cursor, Codex and other
+`skills/` holds 13 marketing skills for Claude Code, Cursor, Codex and other
 agents. Each one reads the user's live ad accounts through the Toffu tools
 (see [Tools](#tools)), and proposes changes that run only after the user confirms them.
 
@@ -131,6 +131,7 @@ npx skills add toffu-ai/toffu-mcp
 | --- | --- |
 | `ad-account-audit` | Ranked Google and Meta audit: each finding with its numbers and the money at stake |
 | `spend-anomaly-detection` | Spend spikes, drops to zero and drift across platforms |
+| `day-of-week-performance` | Whether a weekday is really worse or better, week by week, before an ad schedule change |
 | `pacing-report` | Month-to-date pacing and projected month-end spend |
 | `budget-allocation` | Where to move budget between platforms and campaigns |
 | `meta-ads-creative-fatigue` | Which Meta ads to keep, refresh or stop |
