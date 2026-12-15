@@ -98,6 +98,14 @@ OAuth consent in your browser and stores the token. What the plugin does:
   `hermes mcp login toffu`. The same section also shows an API-key header and
   a sign-up call that other agents use.
 
+### OpenClaw
+
+[`clawhub/toffu-ads`](clawhub/toffu-ads/SKILL.md) is one skill for
+[ClawHub](https://clawhub.ai), the OpenClaw skill registry. It connects the
+server with `openclaw mcp set` (OAuth, or a key from the sign-up call above
+kept in `~/.openclaw/.env`) and runs an account audit, a wasted-spend check and
+a pacing report. Once it is published: `openclaw skills install toffu-ads`.
+
 ## One URL per ad platform
 
 Each ad platform also has its own endpoint. Its tools are scoped to that
