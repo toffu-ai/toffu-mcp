@@ -34,7 +34,7 @@ claude mcp add --transport http toffu https://mcp.toffu.ai/mcp \
   --header "Authorization: Bearer <api_key>"
 ```
 
-Claude Code plugin (the server and the 15 [skills](#agent-skills); signs in with OAuth on first use):
+Claude Code plugin (the server and the 16 [skills](#agent-skills); signs in with OAuth on first use):
 
 ```
 /plugin marketplace add toffu-ai/toffu-mcp
@@ -63,7 +63,7 @@ Rakazo and other [Agent Plugins](https://agent-plugins.org) hosts read
 after install, click **Sign in** and Toffu's OAuth flow connects your account.
 
 Google Antigravity reads `.antigravity-plugin/plugin.json` and `mcp_config.json`
-(the Toffu server and the 15 skills below). Install it from the CLI:
+(the Toffu server and the 16 skills below). Install it from the CLI:
 
 ```bash
 git clone https://github.com/toffu-ai/toffu-mcp && agy plugin install ./toffu-mcp
@@ -119,7 +119,7 @@ install config for each client, the tool list and example prompts.
 
 ## Agent skills
 
-`skills/` holds 15 marketing skills for Claude Code, Cursor, Codex and other
+`skills/` holds 16 marketing skills for Claude Code, Cursor, Codex and other
 agents. Each one reads the user's live ad accounts through the Toffu tools
 (see [Tools](#tools)), and proposes changes that run only after the user confirms them.
 
@@ -139,6 +139,7 @@ npx skills add toffu-ai/toffu-mcp
 | `meta-learning-limited-check` | Which Meta ad sets are Learning limited or stuck in learning, the cause for each (budget, bid cap, split audiences, a rare event, frequent edits) and the fix |
 | `meta-ads-optimization` | Meta creative testing, audiences, budgets and placements |
 | `google-ads-strategy` | Google Ads structure, bidding and ad copy |
+| `google-bid-target-check` | Whether each Google Smart Bidding target (tCPA, tROAS) holds the campaign back, is looser than your goal, or has too few conversions to judge, and the smallest target step |
 | `reporting-best-practices` | Weekly, monthly or client performance reports |
 | `attribution-modeling` | Attribution models, windows and incrementality |
 | `conversion-data-check` | Whether conversion and ROAS numbers can be trusted: platforms vs store orders, value jumps, tracking gaps |
