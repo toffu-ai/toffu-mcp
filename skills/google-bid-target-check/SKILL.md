@@ -27,8 +27,11 @@ Google on Target CPA: "Overall, Google Ads will try to keep your cost per conver
    - **Target too tight.** Average daily spend is clearly below the daily budget, and the achieved CPA is at or under the target CPA (or the achieved ROAS at or above the target ROAS). The target, not the budget, holds the campaign back. Google on Target ROAS: "if you want to increase conversion volume, consider gradually reducing the target ROAS. This allows the bid strategy to enter more auctions and generate more volume."
    - **Target looser than the owner's goal.** The target CPA is far above the owner's CPA goal, or the target ROAS far below the owner's ROAS goal, and the achieved result is also worse than the goal. Without a goal in the context, ask for one; do not invent it.
    - **On target.** The achieved result is close to the target and the campaign spends its budget. Report it; no change.
-6. Recommend the smallest change: one step from the current target toward the achieved result (tight target) or toward the owner's goal (loose target), never past it. Google gives no step size; say so, and let the user pick the step. Google's own example: "Your campaign has a Target CPA of $10 USD, but has been achieving a $5 USD CPA. You can lower your target to $5 USD." (https://support.google.com/google-ads/answer/17061251). A tighter target may lower volume; say that next to the change.
-7. Stage it with `propose_update_campaign`: `platform` "google_ads", `entity_id` the campaign id, `account_id`, and `fields` `{"target_cpa": <amount in account currency>}` for a CPA target or `{"target_roas": <ratio>}` for a ROAS target. It refuses a portfolio strategy: for those, tell the user to change the target on the strategy in Google Ads. Show the preview and call `apply_change` only after the user confirms.
+6. Recommend the smallest change, and never past the owner's goal:
+   - Tight target: loosen it by one step (raise the target CPA, or lower the target ROAS) so the campaign can spend more of its budget. Say that the extra volume may come at a higher CPA or lower ROAS.
+   - Loose target: tighten it by one step toward the owner's goal (lower the target CPA, or raise the target ROAS). A tighter target may lower volume; say so next to the change.
+   - Google gives no step size; say so, and let the user pick the step. Google's own example of moving a target to the achieved result, for a campaign that beats its target: "Your campaign has a Target CPA of $10 USD, but has been achieving a $5 USD CPA. You can lower your target to $5 USD." (https://support.google.com/google-ads/answer/17061251).
+7. Stage it with `propose_update_campaign`: `platform` "google_ads", `entity_id` the campaign id, `account_id`, and `fields` `{"target_cpa": <amount in account currency, not micros>}` for a CPA target or `{"target_roas": <ratio>}` for a ROAS target. Never propose a change for a portfolio campaign (`apply_change` refuses it): tell the user to change the target on the strategy in Google Ads. Show the preview and call `apply_change` only after the user confirms.
 
 ## Output format
 
@@ -40,7 +43,7 @@ Then: the window and the conversion delay it leaves out, the owner's goal used, 
 
 ## Pitfalls
 
-- Google: "When you change targets, the bidder will react immediately but will need some time to hit the new target (give it 1-2 conversion cycles)." Do not judge a target changed less than that ago.
+- Google: "When you change targets, the bidder will react immediately but will need some time to hit the new target (give it 1-2 conversion cycles)." The tools do not return when a target last changed: ask the user, and do not judge a target changed less than that ago.
 - Google: "Changes to budgets, targets, creatives, or targeting settings (such as location or audience) never remove your historical data or trigger “Learning” status" ("About bid strategy statuses", https://support.google.com/google-ads/answer/6263057). Do not warn that a target step restarts learning.
 - Google: "compare your achieved CPA with the strategy’s average target CPA." The tools return only the current target; if it changed inside the window, say the comparison is approximate.
 - Spend under budget has other causes: low search volume, bid limits, a paused stretch. Ask before you blame the target when the achieved CPA is above the target.
