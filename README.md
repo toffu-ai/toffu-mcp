@@ -127,6 +127,15 @@ agents. Each one reads the user's live ad accounts through the Toffu tools
 npx skills add toffu-ai/toffu-mcp
 ```
 
+Separately, the server at `https://mcp.toffu.ai/mcp` delivers the skills
+written in your own Toffu workspace, in its parent agency workspace and by you,
+through the MCP [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview).
+A client that supports the extension lists them next to the tools. In Claude
+Code, skills from MCP servers are generally available since 18 December 2026
+([changelog](https://claude.com/changelog/skills-from-mcp-servers-are-generally-available)):
+type `/` or run `/skills` to see them. Toffu's built-in playbooks are not sent,
+and sentences that look like credentials are removed from each skill.
+
 | Skill | Use it for |
 | --- | --- |
 | `ad-account-audit` | Ranked Google and Meta audit: each finding with its numbers and the money at stake |
