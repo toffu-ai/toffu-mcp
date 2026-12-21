@@ -70,6 +70,27 @@ def test_tool_failure_raises(monkeypatch):
         ToffuClient("k").call_tool("propose_update_campaign", {})
 
 
+def test_failed_apply_shows_platform_reason(monkeypatch):
+    # A failed apply answers with "result", not "error" (Toffu's raw-write apply path).
+    run(monkeypatch, tool_result({"success": False, "status": "failed", "result": "Budget below minimum"}))
+    with pytest.raises(ToffuError, match="Budget below minimum"):
+        ToffuClient("k").call_tool("apply_change", {"proposal_id": "p1"})
+
+
+def test_unreadable_answer_raises_toffu_error(monkeypatch):
+    run(monkeypatch, "{not json}", ctype="application/json")
+    with pytest.raises(ToffuError, match="could not be read"):
+        ToffuClient("k").call_tool("get_account_context", {})
+
+
+def test_network_error_raises_toffu_error(monkeypatch):
+    def post(*a, **k):
+        raise requests.ConnectionError("down")
+    monkeypatch.setattr(toffu_client.requests, "post", post)
+    with pytest.raises(ToffuError, match="unreachable"):
+        ToffuClient("k").tool_names()
+
+
 def test_bad_key_raises(monkeypatch):
     run(monkeypatch, tool_result({}), init_status=401)
     with pytest.raises(ToffuError, match="rejected the API key"):

@@ -61,6 +61,12 @@ class ToffuClient:
         return resp
 
     def _request(self, method: str, params: dict) -> dict:
+        try:
+            return self._exchange(method, params)
+        except (requests.RequestException, ValueError) as e:
+            raise ToffuError("Toffu MCP server is unreachable or sent an answer that could not be read.") from e
+
+    def _exchange(self, method: str, params: dict) -> dict:
         headers = dict(self.headers)
         init = self._post({
             "jsonrpc": "2.0", "id": 1, "method": "initialize",
@@ -104,5 +110,6 @@ def _result(result: dict) -> Any:
     except (TypeError, ValueError):
         return {"text": text}
     if isinstance(data, dict) and data.get("success") is False:
-        raise ToffuError(str(data.get("error") or "Toffu tool failed."))
+        reason = data.get("error") or data.get("result") or data.get("results")
+        raise ToffuError(str(reason or "Toffu tool failed."))
     return data

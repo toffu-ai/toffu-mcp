@@ -14,7 +14,7 @@ Source: https://github.com/toffu-ai/toffu-mcp/tree/main/dify-plugin
 | List Campaigns | Campaigns on one platform, with ids, names and status. Read-only. |
 | Query Campaign Performance | Spend, impressions, clicks, conversions and value by campaign across every connected platform, in one table. Read-only. |
 | Propose Campaign Update | Stages a budget, status or name change for one campaign and returns a current-to-new preview. Changes nothing. |
-| Apply Change | Runs a proposal after you confirm its preview. Proposals expire after 1 hour; an applied change can be undone in Toffu for 24 hours. |
+| Apply Change | Runs a proposal after you confirm its preview. Proposals expire after 1 hour. An applied change is final: to revert it, propose the opposite change. |
 
 Platforms: Google Ads, Meta Ads, LinkedIn Ads, Microsoft Advertising, TikTok
 Ads, Pinterest Ads, Reddit Ads, X Ads and DV360, as connected in your Toffu
