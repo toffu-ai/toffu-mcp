@@ -1,0 +1,87 @@
+identity:
+  name: query_campaign_performance
+  author: toffu-ai
+  label:
+    en_US: Query Campaign Performance
+description:
+  human:
+    en_US: Spend, impressions, clicks, conversions and conversion value by campaign across every connected ad platform, in one table. Read-only.
+  llm: Returns campaign performance across all connected ad platforms merged into one table. Rows have platform, campaign_id, campaign_name, spend, currency, impressions, clicks, conversions and conversion_value, plus totals_by_currency (never summed across currencies) and failures (a platform that needs to be reconnected in Toffu). Read-only.
+parameters:
+  - name: start_date
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Start date
+    human_description:
+      en_US: First day, YYYY-MM-DD.
+    llm_description: First day of the period, YYYY-MM-DD.
+  - name: end_date
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: End date
+    human_description:
+      en_US: Last day, YYYY-MM-DD.
+    llm_description: Last day of the period, YYYY-MM-DD.
+  - name: platforms
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Platforms
+    human_description:
+      en_US: Comma-separated platforms. Leave empty for all connected platforms.
+    llm_description: "Comma-separated subset of: google_ads, meta_ads, linkedin_ads, bing_ads (Microsoft), tiktok_ads, pinterest_ads, reddit_ads, twitter_ads (X), dv360. Omit for all connected platforms."
+  - name: level
+    type: select
+    required: false
+    default: campaign
+    form: form
+    options:
+      - value: campaign
+        label:
+          en_US: Campaign
+      - value: adset
+        label:
+          en_US: Ad set (Meta only)
+      - value: ad
+        label:
+          en_US: Ad (Meta only)
+    label:
+      en_US: Level
+    human_description:
+      en_US: Row level. Ad set and ad levels are for Meta only.
+  - name: time_increment
+    type: select
+    required: false
+    default: all_days
+    form: form
+    options:
+      - value: all_days
+        label:
+          en_US: Whole period
+      - value: "1"
+        label:
+          en_US: Daily
+      - value: "7"
+        label:
+          en_US: Weekly
+    label:
+      en_US: Time increment
+    human_description:
+      en_US: One row for the whole period, or one row per day or per 7 days.
+  - name: conversion_events
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Conversion events (Meta)
+    human_description:
+      en_US: Comma-separated Meta action types to count as conversions, for example lead. Default is purchases.
+    llm_description: Comma-separated Meta action types to count as conversions (for example lead). Default is purchases. Pick them from conversions_by_action in an earlier answer.
+extra:
+  python:
+    source: tools/query_campaign_performance.py

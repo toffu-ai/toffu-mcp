@@ -1,0 +1,49 @@
+identity:
+  name: propose_campaign_update
+  author: toffu-ai
+  label:
+    en_US: Propose Campaign Update
+description:
+  human:
+    en_US: Stage a change to one campaign (budget, status, name) as a preview. Nothing changes in the ad account. Needs "Allow changes from connected clients" on in Toffu AI Settings.
+  llm: Stages a change to one campaign and returns a proposal_id with a current-to-new preview. It does NOT change the ad account. Show the preview to the user. If the fields are wrong, the answer lists the platform's fields.
+parameters:
+  - name: platform
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Platform
+    human_description:
+      en_US: "One of: google_ads, meta_ads, linkedin_ads, bing_ads (Microsoft), tiktok_ads, pinterest_ads, reddit_ads, twitter_ads (X), dv360."
+    llm_description: "One of: google_ads, meta_ads, linkedin_ads, bing_ads (Microsoft), tiktok_ads, pinterest_ads, reddit_ads, twitter_ads (X), dv360."
+  - name: campaign_id
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Campaign ID
+    human_description:
+      en_US: The campaign to change, from List Campaigns.
+    llm_description: The campaign id from list_campaigns.
+  - name: fields
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Fields
+    human_description:
+      en_US: 'The new values as JSON, for example {"daily_budget": 55} or {"status": "PAUSED"}.'
+    llm_description: 'JSON object of the platform''s campaign fields to change, for example {"daily_budget": 55} or {"status": "PAUSED"}. Budgets are in major currency units. An unknown field returns the schema.'
+  - name: account_id
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Account ID
+    human_description:
+      en_US: The ad account. Needed only when the workspace has several on this platform.
+    llm_description: The ad account id from get_account_context. Needed only when the workspace has several accounts on this platform.
+extra:
+  python:
+    source: tools/propose_campaign_update.py
