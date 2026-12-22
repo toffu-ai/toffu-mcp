@@ -155,6 +155,12 @@ and sentences that look like credentials are removed from each skill.
 | `year-in-review` | This year against last year by month and platform, the Black Friday weekend on matched days, and whether the two years can be compared |
 | `linkedin-eu-political-check` | LinkedIn campaigns that reach the EU and still carry no political-advertising declaration (rejected on create from 15 December 2026) |
 
+## Dify plugin
+
+[`dify-plugin/`](dify-plugin) is a Dify tool plugin: account context, campaign
+list, campaign performance, and staged campaign changes (propose, then apply),
+with a Toffu API key. Build it with `dify-plugin plugin package ./dify-plugin`.
+
 ## CLI
 
 For local agents and terminals: `npx toffu signup`, then `npx toffu ask "<task>"`. See [cli/](cli/README.md).

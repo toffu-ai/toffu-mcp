@@ -1,0 +1,31 @@
+identity:
+  author: toffu-ai
+  name: toffu
+  label:
+    en_US: Toffu
+  description:
+    en_US: Read campaign performance across your connected ad accounts and stage campaign changes as previews, through Toffu's hosted MCP server.
+  icon: icon.png
+  tags:
+    - business
+    - productivity
+credentials_for_provider:
+  toffu_api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: Toffu API key
+    placeholder:
+      en_US: toffu_...
+    help:
+      en_US: In Toffu, open Integrations, click the API Key card and create a key named after this app.
+    url: https://toffu.ai/integrations
+tools:
+  - tools/get_account_context.yaml
+  - tools/list_campaigns.yaml
+  - tools/query_campaign_performance.yaml
+  - tools/propose_campaign_update.yaml
+  - tools/apply_change.yaml
+extra:
+  python:
+    source: provider/toffu.py
