@@ -27,7 +27,7 @@ Use when the user asks "how are we pacing", "are we on budget", "month-to-date p
 
 ## The math (no surprises)
 
-`mtd_spend` and `days_elapsed` cover the 1st through yesterday. Today is a partial day, so it counts as a day left.
+`mtd_spend` and `days_elapsed` cover the 1st through yesterday. Today is a partial day, so it counts as a day left. Take `mtd_spend` from the result's totals, not by adding rows.
 
 - `expected_pace = (days_elapsed / days_in_month) * monthly_budget`
 - `pacing_delta_pct = (mtd_spend - expected_pace) / expected_pace`
@@ -40,7 +40,7 @@ Then check the projection against recent spend, because the month's average hide
 - `recent_weekday` = the other campaigns' average daily spend on the 5 weekdays. `recent_weekend` = the same for the Saturday and Sunday.
 - `recent_eom = mtd_spend + recent_weekday * weekdays_left + recent_weekend * weekend_days_left`
 - For a campaign that started, add its own daily average for the days left, from the days it ran. If it has run on weekdays only or weekends only, use that average for both and say so. A campaign that stopped adds nothing.
-- Report `projected_eom` and `recent_eom` as a range. When they differ by more than 5%, say what changed and name the campaign. On the 1st of the month there is no `projected_eom`: report `recent_eom` only.
+- Report `projected_eom` and `recent_eom` as a range. When they differ by more than 5%, say what changed and name the campaign. On the 1st of the month there is no `projected_eom` or `pacing_delta_pct`: report `recent_eom` only and compare it with the budget.
 
 Write the dates next to every pace figure: "$1,353 per weekday (14-18 Dec)". Never call the average of one or two days "last week's pace".
 
