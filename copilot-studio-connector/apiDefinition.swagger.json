@@ -1,0 +1,80 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Toffu MCP",
+    "description": "Toffu is an AI marketing platform for agencies and advertisers. Its MCP server gives an agent tools for the ad accounts connected in Toffu: compare results across Google Ads, Meta Ads, LinkedIn Ads, Microsoft Advertising, TikTok Ads and more, and prepare campaign, budget and status changes as previews for the user to confirm.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Toffu Support",
+      "url": "https://toffu.ai/agents",
+      "email": "support@toffu.ai"
+    },
+    "termsOfService": "https://toffu.ai/terms"
+  },
+  "host": "mcp.toffu.ai",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/mcp": {
+      "post": {
+        "summary": "Toffu MCP server",
+        "description": "Sends an MCP message to Toffu over Streamable HTTP. The tool list comes from the server.",
+        "operationId": "InvokeMCP",
+        "x-ms-agentic-protocol": "mcp-streamable-1.0",
+        "x-ms-visibility": "important",
+        "responses": {
+          "200": {
+            "description": "MCP response.",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {},
+  "parameters": {},
+  "responses": {},
+  "securityDefinitions": {
+    "oauth2-auth": {
+      "type": "oauth2",
+      "flow": "accessCode",
+      "authorizationUrl": "https://mcp.toffu.ai/oauth/authorize",
+      "tokenUrl": "https://mcp.toffu.ai/oauth/token",
+      "scopes": {
+        "mcp": "Use the Toffu MCP server on behalf of the signed-in user."
+      }
+    }
+  },
+  "security": [
+    {
+      "oauth2-auth": [
+        "mcp"
+      ]
+    }
+  ],
+  "tags": [],
+  "x-ms-connector-metadata": [
+    {
+      "propertyName": "Website",
+      "propertyValue": "https://toffu.ai"
+    },
+    {
+      "propertyName": "Privacy policy",
+      "propertyValue": "https://toffu.ai/privacy"
+    },
+    {
+      "propertyName": "Categories",
+      "propertyValue": "Marketing;Business Intelligence"
+    }
+  ]
+}

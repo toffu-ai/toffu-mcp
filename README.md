@@ -73,6 +73,10 @@ Then run `/mcp`, select the Toffu server (marked `[Auth Needed]`), choose
 **Authenticate**, finish the sign-in in your browser and paste the code back
 into the terminal.
 
+Microsoft Copilot Studio and Power Platform read `copilot-studio-connector/`
+(a certified-connector package: one MCP Streamable HTTP path, OAuth with PKCE
+and the fixed client `microsoft-copilot-studio`). See its [readme](copilot-studio-connector/readme.md).
+
 ### Hermes Agent
 
 Install with `hermes plugins install toffu-ai/toffu-mcp --enable` (or
