@@ -38,7 +38,7 @@
         },
         "uiDefinition": {
           "displayName": "Toffu account",
-          "description": "Sign in with your Toffu account to let the agent work in your workspace.",
+          "description": "Connects this agent to one Toffu workspace and its ad accounts.",
           "tooltip": "Sign in with your Toffu account.",
           "constraints": {
             "required": "true",

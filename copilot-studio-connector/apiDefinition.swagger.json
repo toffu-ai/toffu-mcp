@@ -2,7 +2,7 @@
   "swagger": "2.0",
   "info": {
     "title": "Toffu MCP",
-    "description": "Toffu is an AI marketing platform for agencies and advertisers. This MCP server lets an agent work in the signed-in user's Toffu workspace: read performance from Google Ads, Meta Ads, LinkedIn Ads, Microsoft Advertising, TikTok Ads and other connected platforms, check account health and creatives, and stage campaign, budget and status changes that run only after the user confirms.",
+    "description": "Toffu is an AI marketing platform for agencies and advertisers. Its MCP server gives an agent tools for the ad accounts connected in Toffu: compare results across Google Ads, Meta Ads, LinkedIn Ads, Microsoft Advertising, TikTok Ads and more, and prepare campaign, budget and status changes as previews for the user to confirm.",
     "version": "1.0.0",
     "contact": {
       "name": "Toffu Support",
@@ -26,7 +26,7 @@
     "/mcp": {
       "post": {
         "summary": "Toffu MCP server",
-        "description": "Streamable HTTP endpoint of the Toffu MCP server. It exposes tools that work in the signed-in user's Toffu workspace and its connected ad accounts.",
+        "description": "Sends an MCP message to Toffu over Streamable HTTP. The tool list comes from the server.",
         "operationId": "InvokeMCP",
         "x-ms-agentic-protocol": "mcp-streamable-1.0",
         "x-ms-visibility": "important",
