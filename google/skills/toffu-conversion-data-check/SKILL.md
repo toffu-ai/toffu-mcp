@@ -1,6 +1,6 @@
 ---
 name: toffu-conversion-data-check
-description: "Checks that the ad platforms' conversion numbers can be trusted: compares them with the store's orders and finds value-per-conversion jumps, conversions that stop while clicks go on, and recent days still filling in. Use when the user asks \"are my conversion numbers right\", \"can I trust this ROAS\" or \"why did conversions stop\". Don't use for choosing an attribution model (use toffu-attribution-modeling)."
+description: "Checks that the ad platforms' conversion numbers can be trusted: compares them with the store's orders (which the user supplies when Toffu cannot read the store) and finds value-per-conversion jumps, conversions that stop while clicks go on, and recent days still filling in. Use when the user asks \"are my conversion numbers right\", \"can I trust this ROAS\" or \"why did conversions stop\". Don't use for choosing an attribution model (use toffu-attribution-modeling)."
 ---
 
 Use the Toffu tools. This skill only reads; it never changes an account.

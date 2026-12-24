@@ -82,7 +82,9 @@ builds them from `skills/`.
 
 To add Toffu to Gemini Enterprise yourself as a
 [custom MCP server](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server)
-(your Google Cloud admin must allow custom MCP servers first):
+(your Google Cloud admin must first allow custom MCP data stores and the domain
+`mcp.toffu.ai` in the organization policy, and give you the Discovery Engine
+Editor role):
 
 | Field | Value |
 | --- | --- |
@@ -106,7 +108,9 @@ curl -X POST https://mcp.toffu.ai/oauth/register \
 All actions are off by default in Gemini Enterprise: click **Reload custom
 actions**, then turn on the ones you want. Read tools run at once; every tool
 that proposes or applies a change asks you to confirm. Ad account changes also
-need **AI Settings → MCP write access** in Toffu.
+need **AI Settings → MCP write access** in Toffu. In a workspace you create in
+Toffu, it is off until an owner or admin turns it on. In a workspace that is
+created when Gemini first connects, it is on from the start.
 
 Support: support@toffu.ai · [Privacy](https://toffu.ai/privacy) · [Terms](https://toffu.ai/terms)
 

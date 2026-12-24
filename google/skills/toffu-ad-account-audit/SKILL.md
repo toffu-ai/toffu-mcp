@@ -26,7 +26,7 @@ Window: the last 30 days that ended at least 3 days ago. Platforms keep adding c
 5. Google: `list_ads` with `platform` "google_ads". Each responsive search ad lists its `headlines` and `descriptions`; each of these text assets carries `policySummaryInfo` with its `approvalStatus`.
 6. Meta: `query_campaign_performance` with `platforms` `["meta_ads"]`, `level` "adset" and the same `conversion_events`, once for the last 7 complete days and once for the 14 days before them. Meta rows add `adset_id`, `adset_name`, `reach` and `frequency`.
 7. Meta: `list_campaigns` and `list_ad_sets` with `platform` "meta_ads" (`id`, `effective_status`, `daily_budget`, `lifetime_budget`, `optimization_goal`). A budget sits on the campaign or on its ad sets. Meta gives budgets in the currency's smallest unit: divide by the currency's offset (100 for USD and EUR; see https://developers.facebook.com/docs/marketing-api/currencies/).
-8. Meta: `account_health` with sections `opportunity` and `pixels`. If `account_health` is not among your tools (ChatGPT clients do not get it), skip check 8 and say so.
+8. Meta: `account_health` with sections `opportunity` and `pixels`. If `account_health` is not among your tools, skip check 8 and say so.
 
 A list answer is cut at 50,000 characters, with a note that says so. Google lists are account-wide and cannot be narrowed: when you see the note, say which part you did not read. `list_ads` returns at most 1,000 ads in no set order, so check 5 covers only the ads it shows.
 

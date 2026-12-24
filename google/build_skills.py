@@ -6,6 +6,7 @@ brand, and a third-person description with quoted trigger phrases and a "Don't
 use for" boundary. The other hosts keep the short names in skills/, so edit the
 skill there and run this script. `--check` fails when the copies are stale.
 """
+import json
 import pathlib
 import re
 import sys
@@ -19,7 +20,7 @@ DESCRIPTIONS = {
     "ad-account-audit": 'Audits Google Ads and Meta Ads accounts with Toffu and returns a ranked list of findings, each with the numbers that prove it and the money at stake: spend with no conversions, campaigns far over target, budget-limited winners, disapproved ad text, enabled campaigns that do not deliver and tired Meta ad sets. Use when the user asks to "audit my ad account", "run a health check", "what is wrong with my account" or "where am I wasting money". Don\'t use for spend that changed suddenly (use toffu-spend-anomaly-detection) or for checking the conversion numbers themselves (use toffu-conversion-data-check).',
     "attribution-modeling": 'Explains marketing attribution: attribution models, windows, incrementality tests and media mix models. Use when the user asks "why do Google and Meta report different conversions", "which attribution model should I trust" or "what is this channel\'s real impact". Don\'t use for finding faults in the conversion data (use toffu-conversion-data-check).',
     "budget-allocation": 'Recommends how to split budget across ad platforms and campaigns: compares the return of each and proposes budget changes that the user confirms. Use when the user asks "where should I put more budget", "what should I cut" or "rebalance spend between channels". Don\'t use for month-end spend projections (use toffu-pacing-report).',
-    "conversion-data-check": 'Checks that the ad platforms\' conversion numbers can be trusted: compares them with the store\'s orders and finds value-per-conversion jumps, conversions that stop while clicks go on, and recent days still filling in. Use when the user asks "are my conversion numbers right", "can I trust this ROAS" or "why did conversions stop". Don\'t use for choosing an attribution model (use toffu-attribution-modeling).',
+    "conversion-data-check": 'Checks that the ad platforms\' conversion numbers can be trusted: compares them with the store\'s orders (which the user supplies when Toffu cannot read the store) and finds value-per-conversion jumps, conversions that stop while clicks go on, and recent days still filling in. Use when the user asks "are my conversion numbers right", "can I trust this ROAS" or "why did conversions stop". Don\'t use for choosing an attribution model (use toffu-attribution-modeling).',
     "day-of-week-performance": 'Checks whether some weekdays really perform worse or better in an ad account, week by week, before anyone changes an ad schedule. Use when the user asks "which days convert best", "should I pause ads on weekends" or asks about dayparting. Don\'t use for one sudden spike or drop (use toffu-spend-anomaly-detection).',
     "google-ads-strategy": 'Reviews a Google Ads account\'s structure, bidding and ad copy. Use when the user asks "how should I structure my Google Ads campaigns", "which bidding strategy should I use" or "write responsive search ad headlines". Don\'t use for judging one campaign\'s tCPA or tROAS target (use toffu-google-bid-target-check).',
     "google-bid-target-check": 'Checks each Google Ads campaign\'s Smart Bidding target (Target CPA or Target ROAS) against what the campaign achieved and against the owner\'s own goal, and proposes the smallest target step. Use when the user asks "is my tCPA set right", "why does this Smart Bidding campaign underspend" or "what tROAS should I set". Don\'t use for account structure or ad copy (use toffu-google-ads-strategy).',
@@ -66,6 +67,13 @@ def main() -> None:
         if "--check" not in sys.argv:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
+    listed = {f"./google/skills/toffu-{n}/SKILL.md" for n in names}
+    manifest = set(json.loads((ROOT / ".gemini-plugin" / "plugin.json").read_text(encoding="utf-8"))["skills"])
+    if manifest != listed:
+        raise SystemExit(f"plugin.json lists other skills than skills/: {sorted(manifest ^ listed)}")
+    orphans = {p.name for p in OUT.iterdir()} - {f"toffu-{n}" for n in names}
+    if orphans:
+        raise SystemExit(f"google/skills holds copies with no source, delete them: {sorted(orphans)}")
     if stale and "--check" in sys.argv:
         raise SystemExit(f"stale, run python3 google/build_skills.py: {stale}")
     print(f"{len(names)} skills, {len(stale)} {'written' if stale else 'changed'}")
