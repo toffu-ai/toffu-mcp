@@ -73,6 +73,43 @@ Then run `/mcp`, select the Toffu server (marked `[Auth Needed]`), choose
 **Authenticate**, finish the sign-in in your browser and paste the code back
 into the terminal.
 
+### Gemini and Gemini Enterprise
+
+`.gemini-plugin/plugin.json` packages the Toffu server (`.mcp.json`) and the 16
+skills for the Gemini agent. Google asks for brand-prefixed skill names, so the
+copies in `google/skills/` are called `toffu-<name>`; `python3 google/build_skills.py`
+builds them from `skills/`.
+
+To add Toffu to Gemini Enterprise yourself as a
+[custom MCP server](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server)
+(your Google Cloud admin must allow custom MCP servers first):
+
+| Field | Value |
+| --- | --- |
+| MCP server URL | `https://mcp.toffu.ai/mcp` |
+| Authorization URL | `https://mcp.toffu.ai/oauth/authorize` |
+| Token URL | `https://mcp.toffu.ai/oauth/token` |
+| Scopes | `mcp` |
+| Enable PKCE Support | on (Toffu requires it) |
+| Use HTTP Basic Authentication | off (Toffu reads the client ID from the request body) |
+| Client ID | register one, below |
+| Client secret | any text: Toffu is a public PKCE client and does not read it |
+
+Register a client ID for Google's redirect URL once:
+
+```bash
+curl -X POST https://mcp.toffu.ai/oauth/register \
+  -H 'content-type: application/json' \
+  -d '{"client_name": "Gemini Enterprise", "redirect_uris": ["https://vertexaisearch.cloud.google.com/oauth-redirect"]}'
+```
+
+All actions are off by default in Gemini Enterprise: click **Reload custom
+actions**, then turn on the ones you want. Read tools run at once; every tool
+that proposes or applies a change asks you to confirm. Ad account changes also
+need **AI Settings → MCP write access** in Toffu.
+
+Support: support@toffu.ai · [Privacy](https://toffu.ai/privacy) · [Terms](https://toffu.ai/terms)
+
 ### Hermes Agent
 
 Install with `hermes plugins install toffu-ai/toffu-mcp --enable` (or
