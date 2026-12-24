@@ -1,0 +1,54 @@
+{
+  "name": "toffu",
+  "displayName": "Toffu Ads Manager",
+  "version": "1.0.0",
+  "description": "Reads Google, Meta, LinkedIn, TikTok, Microsoft and other ad account results in Gemini, audits accounts, reports pacing, finds spend anomalies and tired ads, and prepares campaign changes as previews to confirm before they are applied.",
+  "author": {
+    "name": "Toffu",
+    "email": "support@toffu.ai",
+    "url": "https://toffu.ai"
+  },
+  "repository": "https://github.com/toffu-ai/toffu-mcp",
+  "homepage": "https://toffu.ai/agents",
+  "license": "MIT",
+  "logo": "assets/toffu-logo.png",
+  "suggestedPrompts": [
+    "List my campaigns and how each did in the last 7 days",
+    "Audit my Google Ads and Meta Ads accounts",
+    "Propose a 10% budget increase for my top campaign"
+  ],
+  "keywords": [
+    "toffu",
+    "marketing",
+    "advertising",
+    "google-ads",
+    "meta-ads",
+    "linkedin-ads",
+    "tiktok-ads",
+    "microsoft-ads",
+    "analytics",
+    "ppc",
+    "roas",
+    "budget-pacing",
+    "campaign-management"
+  ],
+  "skills": [
+    "./google/skills/toffu-ad-account-audit/SKILL.md",
+    "./google/skills/toffu-attribution-modeling/SKILL.md",
+    "./google/skills/toffu-budget-allocation/SKILL.md",
+    "./google/skills/toffu-conversion-data-check/SKILL.md",
+    "./google/skills/toffu-day-of-week-performance/SKILL.md",
+    "./google/skills/toffu-google-ads-strategy/SKILL.md",
+    "./google/skills/toffu-google-bid-target-check/SKILL.md",
+    "./google/skills/toffu-linkedin-eu-political-check/SKILL.md",
+    "./google/skills/toffu-meta-ads-creative-fatigue/SKILL.md",
+    "./google/skills/toffu-meta-ads-optimization/SKILL.md",
+    "./google/skills/toffu-meta-breakdown-check/SKILL.md",
+    "./google/skills/toffu-meta-learning-limited-check/SKILL.md",
+    "./google/skills/toffu-pacing-report/SKILL.md",
+    "./google/skills/toffu-reporting-best-practices/SKILL.md",
+    "./google/skills/toffu-spend-anomaly-detection/SKILL.md",
+    "./google/skills/toffu-year-in-review/SKILL.md"
+  ],
+  "mcpServers": "./.mcp.json"
+}

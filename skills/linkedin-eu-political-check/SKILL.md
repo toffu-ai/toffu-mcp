@@ -38,4 +38,4 @@ End with what to do, and leave the change to the user:
 - Do not report `NOT_DECLARED` on a campaign that targets only non-EU countries as a problem. Count it, but list the EU ones.
 - Do not count ARCHIVED or REMOVED campaigns.
 - A location under `targetingCriteria.exclude` does not make a campaign EU-targeted. `targetingCriteria_decoded.countries` names included and excluded locations alike, so never read the locations from it alone.
-- Never change `politicalIntent` from this skill. If the user asks for the change, stage it as a proposal they confirm, per campaign, after the client's confirmation.
+- Never change `politicalIntent` from this skill. Toffu cannot change it on an existing campaign: the user sets it in LinkedIn Campaign Manager, per campaign, after the client's confirmation.
