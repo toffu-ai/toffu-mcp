@@ -15,6 +15,9 @@ CONNECT_CLAUDE = "ask the user to connect Toffu on the plugin's page in Claude, 
 
 
 def build() -> dict:
+    extra = [str(p.relative_to(ROOT)) for p in (ROOT / "skills").rglob("*") if p.is_file() and p.name != "SKILL.md"]
+    if extra:
+        raise SystemExit(f"this script copies only SKILL.md files; teach it to copy: {extra}")
     out = {}
     for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
         text = path.read_text(encoding="utf-8")

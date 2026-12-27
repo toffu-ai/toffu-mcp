@@ -40,7 +40,9 @@ other ad platforms you connect in Toffu.
 
 ## Get started
 
-1. Add the plugin, then connect Toffu and sign in when Claude asks.
+1. Add the plugin, open its page in Claude, and connect Toffu under
+   **Connectors**. On Team and Enterprise plans, an Owner adds the connector
+   first.
 2. Connect an ad platform when Claude gives you the link.
 3. Ask one of the questions above.
 
@@ -50,16 +52,22 @@ other ad platforms you connect in Toffu.
   no code on your computer.
 - Every tool call goes to Toffu's hosted server at `mcp.toffu.ai`, which reads
   the ad accounts you connected.
+- If a Toffu tool fails, Claude can send Toffu support a report with the tool,
+  the error and what was tried.
+- If you ask for deeper analysis, Claude can pass that task to Toffu's own
+  agent. If you ask for the weekly report, Toffu stores the email address you
+  give and starts after you click the link in the confirmation email.
 - To change something, Claude first stores a proposal and shows you a preview.
   Claude is told to apply it only after you confirm. An applied change edits a
   live ad account and can change what you spend. Toffu does not check that you
   confirmed, so review what runs before you leave Claude working alone.
 - An owner or admin decides in Toffu, under **AI Settings → MCP write access**,
   whether changes are possible at all. In a workspace you create in Toffu it is
-  off until you turn it on. In a workspace created when Claude first connects,
+  off until you turn it on. A client workspace has it on when its agency
+  workspace does. In a workspace created when Claude first connects,
   it is on from the start.
 
 Toffu needs an account, which the sign-in can create. Plans and credits:
 https://toffu.ai/pricing
 
-Support: support@toffu.ai · [Privacy](https://toffu.ai/privacy) · [Terms](https://toffu.ai/terms)
+[Support](https://toffu.ai/support) · [Privacy](https://toffu.ai/privacy) · [Terms](https://toffu.ai/terms)

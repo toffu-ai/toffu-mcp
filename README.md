@@ -129,7 +129,8 @@ OAuth consent in your browser and stores the token. What the plugin does:
   the ad accounts you connected in Toffu.
 - **AI Settings → MCP write access** in Toffu decides whether changes to ad
   accounts are possible. In a workspace you create in Toffu, it is off until
-  an owner or admin turns it on. In a workspace that your agent creates when it
+  an owner or admin turns it on; a client workspace has it on when its agency
+  workspace does. In a workspace that your agent creates when it
   first connects, it is on from the start. With it on, a change is first
   stored as a preview, and the agent is told to apply it (`apply_change`) only
   after you confirm. Toffu does not check that you confirmed, so in unattended
