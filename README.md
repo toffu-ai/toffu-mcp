@@ -41,6 +41,10 @@ Claude Code plugin (the server and the 16 [skills](#agent-skills); signs in with
 /plugin install toffu@toffu
 ```
 
+`claude-directory/` is the same plugin packaged for Claude's plugin directory, with
+its own README and copies of the skills. Edit a skill in `skills/`, then run
+`python3 build_claude_directory.py`.
+
 Generic client config (Claude Desktop, Cursor, etc.):
 
 ```json

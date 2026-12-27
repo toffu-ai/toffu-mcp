@@ -1,0 +1,17 @@
+{
+  "name": "toffu",
+  "displayName": "Toffu Ads Manager",
+  "version": "1.0.0",
+  "description": "Work on Google Ads, Meta Ads, LinkedIn Ads, TikTok Ads and Microsoft Ads in Claude: account audits, budget pacing, spend anomalies, wasted spend, creative fatigue, client reports and year-over-year reviews. Changes are shown as a preview first.",
+  "author": {
+    "name": "Toffu",
+    "email": "support@toffu.ai",
+    "url": "https://toffu.ai"
+  },
+  "homepage": "https://toffu.ai/agents",
+  "repository": "https://github.com/toffu-ai/toffu-mcp",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://toffu.ai/privacy",
+  "icon": ".claude-plugin/icon.png",
+  "keywords": ["google-ads", "meta-ads", "facebook-ads", "linkedin-ads", "tiktok-ads", "microsoft-ads", "ppc", "ad-account-audit", "budget-pacing", "client-reporting", "marketing-agency"]
+}
