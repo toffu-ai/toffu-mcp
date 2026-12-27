@@ -52,11 +52,13 @@ other ad platforms you connect in Toffu.
   no code on your computer.
 - Every tool call goes to Toffu's hosted server at `mcp.toffu.ai`, which reads
   the ad accounts you connected.
-- If a Toffu tool fails, Claude can send Toffu support a report with the tool,
-  the error and what was tried.
+- If a Toffu tool fails, Claude can send Toffu support a report with your
+  task, the tool, the error and what was tried.
 - If you ask for deeper analysis, Claude can pass that task to Toffu's own
-  agent. If you ask for the weekly report, Toffu stores the email address you
-  give and starts after you click the link in the confirmation email.
+  agent.
+- In a workspace that Claude created, you can ask for a weekly report by email.
+  Toffu emails a confirmation link; clicking it gives you a Toffu login and
+  starts the report.
 - To change something, Claude first stores a proposal and shows you a preview.
   Claude is told to apply it only after you confirm. An applied change edits a
   live ad account and can change what you spend. Toffu does not check that you

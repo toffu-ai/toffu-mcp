@@ -32,7 +32,7 @@ Weekday-aware comparison matters. Saturday spend is structurally different from 
 ## Procedure
 
 1. Pull yesterday's per-campaign spend in its own query (yesterday as the start and the end date), one platform at a time. Then pull the prior 14 days as daily rows, also one platform at a time. An answer with daily rows holds at most 500 rows, in date order, so a cut answer loses the newest days. When the result has a `note` that says how many rows there are in total, split the dates into shorter parts, query each and join the rows.
-   - Call a campaign's spend zero only when yesterday's query for that platform was complete: no cut in `note`, and the platform is not under `failures`. Otherwise say that yesterday could not be read for that platform.
+   - Call a campaign's spend zero only when yesterday's query for that platform was complete: no cut in `note`, the platform is not under `failures`, and its `computed_from` text does not say "failed:" or that other accounts "need account_ids". Otherwise say that yesterday could not be read for that platform.
 2. For each (account, campaign), compute the weekday-matched median (e.g., last 2 Tuesdays if yesterday was Tuesday).
 3. Apply the three rules above.
 4. Cross-reference against status: if `list_campaigns` shows a campaign paused now, report its drop as "paused now", not as an anomaly.
