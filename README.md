@@ -41,6 +41,10 @@ Claude Code plugin (the server and the 16 [skills](#agent-skills); signs in with
 /plugin install toffu@toffu
 ```
 
+`claude-directory/` is the same plugin packaged for Claude's plugin directory, with
+its own README and copies of the skills. Edit a skill in `skills/`, then run
+`python3 build_claude_directory.py`.
+
 Generic client config (Claude Desktop, Cursor, etc.):
 
 ```json
@@ -109,7 +113,8 @@ All actions are off by default in Gemini Enterprise: click **Reload custom
 actions**, then turn on the ones you want. Read tools run at once; every tool
 that proposes or applies a change asks you to confirm. Ad account changes also
 need **AI Settings → MCP write access** in Toffu. In a workspace you create in
-Toffu, it is off until an owner or admin turns it on. In a workspace that is
+Toffu, it is off until an owner or admin turns it on; a client workspace has it
+on when its agency workspace does. In a workspace that is
 created when Gemini first connects, it is on from the start.
 
 Support: support@toffu.ai · [Privacy](https://toffu.ai/privacy) · [Terms](https://toffu.ai/terms)
@@ -125,7 +130,8 @@ OAuth consent in your browser and stores the token. What the plugin does:
   the ad accounts you connected in Toffu.
 - **AI Settings → MCP write access** in Toffu decides whether changes to ad
   accounts are possible. In a workspace you create in Toffu, it is off until
-  an owner or admin turns it on. In a workspace that your agent creates when it
+  an owner or admin turns it on; a client workspace has it on when its agency
+  workspace does. In a workspace that your agent creates when it
   first connects, it is on from the start. With it on, a change is first
   stored as a preview, and the agent is told to apply it (`apply_change`) only
   after you confirm. Toffu does not check that you confirmed, so in unattended
