@@ -4,7 +4,6 @@
  *
  * @OnlyCurrentDoc
  */
-var KEY_PROPERTY = 'TOFFU_API_KEY';
 var MAX_CELLS = 5000;
 var MAX_CHARS = 100000;
 var MAX_QUESTION_CHARS = 4000;
@@ -28,26 +27,11 @@ function showSidebar() {
 // ---------- called from the sidebar ----------
 
 function getState() {
-  return { hasKey: Boolean(savedKey_()), selection: describeSelection_() };
+  return { signedIn: isSignedIn(), selection: describeSelection_() };
 }
 
 function getSelection() {
   return describeSelection_();
-}
-
-function saveKey(key) {
-  key = String(key || '').trim();
-  if (!key) throw new Error('Paste your Toffu key first.');
-  if (/\s/.test(key)) throw new Error('This is not a Toffu key: it has a space in it.');
-  checkKey_(key);
-  // User properties: only this user, only in this add-on.
-  PropertiesService.getUserProperties().setProperty(KEY_PROPERTY, key);
-  return getState();
-}
-
-function removeKey() {
-  PropertiesService.getUserProperties().deleteProperty(KEY_PROPERTY);
-  return getState();
 }
 
 /** Sends the question and the selected cells. Returns a reply, see toReply_. */
@@ -60,7 +44,7 @@ function askToffu(question) {
   var list = SpreadsheetApp.getActiveRangeList();
   if (list && list.getRanges().length > 1) throw new Error('You selected more than one block of cells. Select one block.');
   var data = readRange_(range);
-  var reply = toReply_(callToffuTool_(requireKey_(), 'send_message', {
+  var reply = toReply_(callToffuTool_('send_message', {
     message: buildMessage_(question, rangeLabel_(range), data)
   }));
   reply.hidden = data.hidden;
@@ -76,7 +60,7 @@ function askToffu(question) {
  */
 function checkAnswer(sessionId) {
   try {
-    return toReply_(callToffuTool_(requireKey_(), 'get_task_result', { session_id: String(sessionId) }));
+    return toReply_(callToffuTool_('get_task_result', { session_id: String(sessionId) }));
   } catch (e) {
     return e.temporary ? { status: 'working', sessionId: sessionId } : { status: 'failed', error: e.message };
   }
@@ -109,16 +93,6 @@ function writeAnswer(target, answer, replace) {
 }
 
 // ---------- helpers ----------
-
-function savedKey_() {
-  return PropertiesService.getUserProperties().getProperty(KEY_PROPERTY);
-}
-
-function requireKey_() {
-  var key = savedKey_();
-  if (!key) throw new Error('Add your Toffu key first.');
-  return key;
-}
 
 /** {status: 'working', sessionId} or {status: 'done', answer, notice}. */
 function toReply_(data) {
@@ -158,16 +132,20 @@ function readRange_(range) {
   var values = sheet.getRange(range.getRow(), range.getColumn(), rows, columns).getDisplayValues();
   var top = range.getRow(), left = range.getColumn();
   var hiddenColumns = {}, hidden = 0;
+  var filtered = Boolean(sheet.getFilter()); // each row check is a slow call: skip those that cannot match
   for (var c = 0; c < columns; c++) {
     if (sheet.isColumnHiddenByUser(left + c)) { hiddenColumns[c] = true; hidden++; }
   }
   values = values.filter(function (row, r) {
-    var off = sheet.isRowHiddenByFilter(top + r) || sheet.isRowHiddenByUser(top + r);
+    var off = (filtered && sheet.isRowHiddenByFilter(top + r)) || sheet.isRowHiddenByUser(top + r);
     if (off) hidden++;
     return !off;
   }).map(function (row) {
     return row.filter(function (value, i) { return !hiddenColumns[i]; });
   });
+  if (!values.length || Object.keys(hiddenColumns).length === columns) {
+    throw new Error('All the selected cells are hidden. Select cells that you can see.');
+  }
   var empty = values.every(function (row) {
     return row.every(function (value) { return value === ''; });
   });

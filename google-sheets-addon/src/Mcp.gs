@@ -1,8 +1,9 @@
 /**
  * Calls to Toffu's hosted MCP server (streamable HTTP, stateless).
- * The user's key goes only to this host, and never to the sidebar.
+ * The user's access token goes only to this host, and never to the sidebar.
  */
 var MCP_URL = 'https://mcp.toffu.ai/mcp';
+var NO_HELP_KEY = 'renewal_did_not_help';
 
 /** An error that can go away by itself: the network, a restart, too many requests. */
 function temporaryError_(text) {
@@ -11,8 +12,15 @@ function temporaryError_(text) {
   return error;
 }
 
-/** Runs one MCP method and returns its `result`. Throws an Error the user can read. */
-function mcpRequest_(key, method, params) {
+/**
+ * Runs one MCP method and returns its `result`. Throws an Error the user can read.
+ * Toffu also answers 401 when it cannot check a good token for a moment. So a 401
+ * renews the token and asks again, and only a refused renewal ends the sign-in.
+ * It answers 401 for a user whose admin blocks AI apps too: there a renewal works
+ * but does not help, so the next one waits.
+ */
+function mcpRequest_(method, params, renewed) {
+  var token = renewed || accessToken_();
   var id = Utilities.getUuid();
   var response;
   try {
@@ -20,7 +28,7 @@ function mcpRequest_(key, method, params) {
       method: 'post',
       contentType: 'application/json',
       headers: {
-        Authorization: 'Bearer ' + key,
+        Authorization: 'Bearer ' + token,
         Accept: 'application/json, text/event-stream',
         // Cells can hold text that other people wrote. With this header the
         // server refuses every change for the whole run, whatever the text says.
@@ -34,9 +42,12 @@ function mcpRequest_(key, method, params) {
     throw temporaryError_('Could not reach Toffu. Try again in a minute.');
   }
   var status = response.getResponseCode();
-  if (status === 401 || status === 403) {
-    throw new Error('Toffu did not accept this key. Remove it here and add a new one. '
-      + 'If a new key fails too, ask your Toffu admin whether AI apps are blocked for you.');
+  if (status === 401) {
+    var cache = CacheService.getUserCache();
+    if (!renewed && !cache.get(NO_HELP_KEY)) return mcpRequest_(method, params, renewedToken_(token));
+    if (renewed) cache.put(NO_HELP_KEY, '1', 300);
+    throw temporaryError_('Toffu did not accept your sign-in. Try again in a few minutes. '
+      + 'If it still fails, ask your Toffu admin whether AI apps are blocked for you.');
   }
   if (status !== 200) {
     var text = 'Toffu could not answer (HTTP ' + status + '). Try again in a minute.';
@@ -68,8 +79,8 @@ function findMcpReply_(body, id) {
 }
 
 /** Calls a Toffu tool and returns the object in its text result. */
-function callToffuTool_(key, name, args) {
-  var result = mcpRequest_(key, 'tools/call', { name: name, arguments: args });
+function callToffuTool_(name, args) {
+  var result = mcpRequest_('tools/call', { name: name, arguments: args });
   var text = (result.content || [])
     .filter(function (block) { return block.type === 'text'; })
     .map(function (block) { return block.text; })
@@ -80,13 +91,4 @@ function callToffuTool_(key, name, args) {
   if (!data || typeof data !== 'object') return { success: true, response: text };
   if (data.success === false) throw new Error(data.error || 'Toffu could not answer this question.');
   return data;
-}
-
-/** Throws when Toffu does not accept the key. */
-function checkKey_(key) {
-  mcpRequest_(key, 'initialize', {
-    protocolVersion: '2025-06-18',
-    capabilities: {},
-    clientInfo: { name: 'toffu-google-sheets', version: '1.0.0' }
-  });
 }

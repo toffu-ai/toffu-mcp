@@ -1,6 +1,6 @@
 // Loads the add-on's .gs files with a small in-memory stand-in for Apps Script.
 import { readFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import vm from "node:vm";
 
 const SRC = new URL("../src/", import.meta.url);
@@ -17,6 +17,7 @@ export function makeSheet(rows, { name = "Sheet1", id = 7, maxRows = 1000, maxCo
     getMaxRows: () => maxRows, getMaxColumns: () => maxColumns,
     isRowHiddenByFilter: (r) => filtered.includes(r), isRowHiddenByUser: (r) => hiddenRows.includes(r),
     isColumnHiddenByUser: (c) => hiddenColumns.includes(c),
+    getFilter: () => (filtered.length ? {} : null),
     insertColumnAfter: () => { maxColumns += 1; },
     getRange(row, column, height = 1, width = 1) {
       if (row + height - 1 > maxRows || column + width - 1 > maxColumns) throw new Error("out of bounds");
@@ -42,23 +43,47 @@ export function makeSheet(rows, { name = "Sheet1", id = 7, maxRows = 1000, maxCo
   return sheet;
 }
 
-export function loadAddon({ sheet, select, fetch, key, blocks = 1 }) {
-  const props = new Map(key ? [["TOFFU_API_KEY", key]] : []);
+export function loadAddon({ sheet, select, fetch, token, expiresIn = 3600, blocks = 1 }) {
+  const store = (map) => ({
+    getProperty: (k) => map.get(k) ?? null, setProperty: (k, v) => map.set(k, v), deleteProperty: (k) => map.delete(k),
+  });
+  const props = new Map(token ? [["TOFFU_TOKENS", JSON.stringify({ access: token, refresh: "r1", expiresAt: Date.now() + expiresIn * 1000 })]] : []);
+  const scriptProps = new Map(), cache = new Map();
+  const lock = { held: 0, taken: 0, tryLock: () => { lock.held++; lock.taken++; return true; }, releaseLock: () => { lock.held--; } };
   const context = vm.createContext({
-    Utilities: { getUuid: randomUUID },
-    UrlFetchApp: { fetch },
-    PropertiesService: { getUserProperties: () => ({
-      getProperty: (k) => props.get(k) ?? null,
-      setProperty: (k, v) => props.set(k, v),
-      deleteProperty: (k) => props.delete(k),
+    Utilities: {
+      getUuid: randomUUID,
+      DigestAlgorithm: { SHA_256: "sha256" }, Charset: { US_ASCII: "ascii" },
+      computeDigest: (algorithm, text) => [...createHash(algorithm).update(text).digest()],
+      base64EncodeWebSafe: (bytes) => Buffer.from(bytes).toString("base64").replace(/\+/g, "-").replace(/\//g, "_"),
+    },
+    ScriptApp: {
+      getScriptId: () => "SCRIPT",
+      newStateToken: () => {
+        const state = { args: {} };
+        const builder = {
+          withMethod: (m) => { state.method = m; return builder; },
+          withArgument: (k, v) => { state.args[k] = v; return builder; },
+          withTimeout: (seconds) => { if (seconds > 3600) throw new Error("timeout too long"); return builder; },
+          createToken: () => JSON.stringify(state),
+        };
+        return builder;
+      },
+    },
+    CacheService: { getUserCache: () => ({
+      put: (k, v) => cache.set(k, v), get: (k) => cache.get(k) ?? null, remove: (k) => cache.delete(k),
     }) },
+    LockService: { getUserLock: () => lock, getScriptLock: () => lock },
+    HtmlService: { createHtmlOutput: (html) => ({ html, setTitle() { return this; } }) },
+    UrlFetchApp: { fetch },
+    PropertiesService: { getUserProperties: () => store(props), getScriptProperties: () => store(scriptProps) },
     SpreadsheetApp: {
       getActiveRange: () => (select ? sheet.getRange(...select) : null),
       getActiveRangeList: () => ({ getRanges: () => Array(blocks).fill(null) }),
       getActiveSpreadsheet: () => ({ getSheets: () => [sheet] }),
     },
   });
-  for (const file of ["Mcp.gs", "Code.gs"]) vm.runInContext(readFileSync(new URL(file, SRC), "utf8"), context, { filename: file });
-  context.props = props;
+  for (const file of ["Mcp.gs", "Auth.gs", "Code.gs"]) vm.runInContext(readFileSync(new URL(file, SRC), "utf8"), context, { filename: file });
+  Object.assign(context, { props, scriptProps, lock });
   return context;
 }
