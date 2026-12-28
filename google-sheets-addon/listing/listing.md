@@ -35,7 +35,7 @@ How it works
 - Toffu reads the cells you selected. When they do not explain the answer, it can read the ad accounts you connected in Toffu.
 - If you ask for a change, the answer is a written draft. To make the change, ask for it in Toffu at toffu.ai and approve it there.
 - Hidden rows and columns, and rows hidden by a filter, are left out. Rows hidden only by a filter view are still sent.
-- The add-on only reads. It does not change your ad accounts.
+- The add-on writes only the answer cell. It does not change your ad accounts.
 - A cell that has content is replaced only after you click Replace.
 
 What you need
