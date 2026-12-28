@@ -34,6 +34,7 @@
       <li>Type a name for the key and click New key.</li>
       <li>Copy the key and paste it here.</li>
     </ol>
+    <p class="muted">No Toffu account yet? <a href="https://toffu.ai">Create one</a>. In a workspace that an agency manages, an owner or admin creates the key.</p>
     <label for="key">Toffu key</label>
     <input id="key" type="password" autocomplete="off" spellcheck="false">
     <div class="row"><button id="save" class="primary">Save key</button></div>
@@ -113,6 +114,7 @@
   function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
 
   function untilDone(reply, deadline) {
+    if (reply.status === 'failed') return Promise.reject(new Error(reply.error));
     if (reply.status !== 'working') return Promise.resolve(reply);
     if (Date.now() > deadline) {
       return Promise.reject(new Error('Toffu is still working after 20 minutes. Look for the answer in your chats at https://toffu.ai.'));
@@ -120,6 +122,8 @@
     el('progress').textContent = 'Toffu is still working. Keep this panel open.';
     return wait(POLL_MS)
       .then(function () { return run('checkAnswer', reply.sessionId); })
+      // Thrown = the panel lost its connection for a moment. The answer is still coming.
+      .catch(function () { return reply; })
       .then(function (next) { return untilDone(next, deadline); });
   }
 
@@ -148,14 +152,14 @@
   el('send').onclick = function () {
     show('result', false);
     action('Toffu is reading the cells.', function () {
-      var target;
+      var target, hidden;
       return run('getSelection')
         .then(function (label) { el('range').textContent = label || 'No cells selected'; return run('askToffu', el('question').value); })
-        .then(function (reply) { target = reply.target; return untilDone(reply, Date.now() + MAX_WAIT_MS); })
+        .then(function (reply) { target = reply.target; hidden = reply.hidden; return untilDone(reply, Date.now() + MAX_WAIT_MS); })
         .then(function (reply) {
           pending = { answer: reply.answer, target: target };
           showText(el('answer'), reply.answer);
-          el('notice').textContent = reply.notice || '';
+          el('notice').textContent = (hidden ? 'Hidden rows and columns were left out: ' + hidden + '. ' : '') + (reply.notice || '');
           el('written').textContent = '';
           show('occupied', false);
           show('result', true);

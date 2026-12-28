@@ -4,6 +4,13 @@
  */
 var MCP_URL = 'https://mcp.toffu.ai/mcp';
 
+/** An error that can go away by itself: the network, a restart, too many requests. */
+function temporaryError_(text) {
+  var error = new Error(text);
+  error.temporary = true;
+  return error;
+}
+
 /** Runs one MCP method and returns its `result`. Throws an Error the user can read. */
 function mcpRequest_(key, method, params) {
   var id = Utilities.getUuid();
@@ -24,17 +31,19 @@ function mcpRequest_(key, method, params) {
       followRedirects: false
     });
   } catch (e) {
-    throw new Error('Could not reach Toffu. Try again in a minute.');
+    throw temporaryError_('Could not reach Toffu. Try again in a minute.');
   }
   var status = response.getResponseCode();
   if (status === 401 || status === 403) {
-    throw new Error('Toffu did not accept this key. Create a new key in Toffu and save it here.');
+    throw new Error('Toffu did not accept this key. Remove it here and add a new one. '
+      + 'If a new key fails too, ask your Toffu admin whether AI apps are blocked for you.');
   }
   if (status !== 200) {
-    throw new Error('Toffu could not answer (HTTP ' + status + '). Try again in a minute.');
+    var text = 'Toffu could not answer (HTTP ' + status + '). Try again in a minute.';
+    throw status === 429 || status >= 500 ? temporaryError_(text) : new Error(text);
   }
   var message = findMcpReply_(response.getContentText(), id);
-  if (!message) throw new Error('Toffu sent an answer that this add-on cannot read. Try again.');
+  if (!message) throw temporaryError_('Toffu sent an answer that this add-on cannot read. Try again.');
   if (message.error) throw new Error(message.error.message || 'Toffu refused the request.');
   return message.result;
 }

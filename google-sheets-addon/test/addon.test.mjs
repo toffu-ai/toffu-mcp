@@ -83,3 +83,34 @@ test("an answer never replaces content without consent and never runs as a formu
   assert.equal(sheet.cells.get("1,3"), `'=IMPORTXML("https://x.test")`);
   assert.deepEqual({ ...addon.writeAnswer({ sheetId: 7, row: 1, column: 4 }, "edge", false) }, { written: true, cell: "D1" });
 });
+
+test("hidden and filtered rows and hidden columns are left out and counted", () => {
+  const { calls, fetch } = server({ success: true, response: "ok" });
+  const sheet = makeSheet([["Campaign", "Secret", "Cost"], ["A", "x", "1"], ["B", "x", "2"], ["C", "x", "3"]],
+    { filtered: [2], hiddenRows: [4], hiddenColumns: [2] });
+  const reply = loadAddon({ sheet, select: [1, 1, 4, 3], fetch, key: "k" }).askToffu("q");
+  const message = calls[0].request.params.arguments.message;
+  assert.match(message, /SHEET_DATA_\S+\nCampaign,Cost\nB,2\nSHEET_DATA_/);
+  assert.match(message, /3 hidden or filtered/);
+  assert.equal(reply.hidden, 3);
+});
+
+test("two blocks of cells stop before any request", () => {
+  const { calls, fetch } = server({});
+  assert.throws(() => loadAddon({ sheet: makeSheet(ROWS), select: [1, 1, 3, 2], blocks: 2, fetch, key: "k" }).askToffu("q"), /one block/);
+  assert.equal(calls.length, 0);
+});
+
+test("a short outage keeps the wait for a paid answer, a real failure ends it", () => {
+  const check = (fetch) => ({ ...loadAddon({ sheet: makeSheet(ROWS), fetch, key: "k" }).checkAnswer("s1") });
+  for (const status of [429, 502]) assert.deepEqual(check(server({}, { status }).fetch), { status: "working", sessionId: "s1" });
+  assert.deepEqual(check(() => { throw new Error("DNS"); }), { status: "working", sessionId: "s1" });
+  assert.equal(check(server({}, { status: 401 }).fetch).status, "failed");
+  assert.match(check(server({ success: false, error: "No credits left" }).fetch).error, /No credits left/);
+});
+
+test("an answer beside a merged block goes to the cell that shows it", () => {
+  const sheet = makeSheet([["a", "title"]], { merged: [1, 2, 3, 1] });
+  const addon = loadAddon({ sheet, fetch: null, key: "k" });
+  assert.deepEqual({ ...addon.writeAnswer({ sheetId: 7, row: 2, column: 2 }, "x", false) }, { written: false, cell: "B1" });
+});

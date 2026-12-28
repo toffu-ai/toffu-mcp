@@ -22,10 +22,10 @@ const ANSWER = "Total cost per lead rose from $33.12 in week 2 to $43.84 in week
   + "Brand spend went from $1,180 to $1,950 (+65%) while Brand leads fell from 59 to 52. Generic was roughly flat.\n\n"
   + "All figures come from cells A1:E7.";
 const DRAFT = "Lower the Brand daily budget to its week 2 level.\n\nDraft, not applied:\nCampaign: Brand\n"
-  + "Current daily budget: $279\nNew daily budget: $169\n\nReview and approve it in Toffu at https://toffu.ai.";
+  + "Current daily budget: $279\nNew daily budget: $169\n\nTo make this change, ask for it in Toffu at https://toffu.ai and approve it there.";
 
 const logo = `data:image/png;base64,${read("../../assets/toffu-logo.png").toString("base64")}`;
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch();
 
 async function open({ key, answer, rows = ROWS, working = 0 }) {
   const sheet = makeSheet(rows);

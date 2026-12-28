@@ -17,7 +17,12 @@ listing/   Marketplace text and images, and the script that makes the images
 - Every request carries `X-Toffu-Read-Only: 1`. Cells can hold text from other
   people, so the server must refuse every change during these runs. **Do not
   publish before `mcp.toffu.ai` supports this header**: an older server ignores it.
-- More than 5,000 cells is an error, not a silent cut.
+- A failed check for the answer (network, restart, HTTP 429 or 5xx) does not end the
+  wait: the question is already paid for.
+- More than 5,000 cells is an error, not a silent cut. More than one block of cells too.
+- Hidden rows and columns, and rows hidden by the sheet's filter, are left out and
+  counted in the panel. Rows hidden only by a filter view are still sent: Apps
+  Script cannot see a filter view.
 - Answers are stored as text, so one that starts with `=` never runs as a formula.
 - The key is kept in the user's own Apps Script user properties. The panel never
   gets it back.
@@ -29,6 +34,17 @@ node --test google-sheets-addon/test/addon.test.mjs
 # side panel flows in Chrome, and the listing images; needs playwright
 NODE_PATH=<folder>/node_modules node google-sheets-addon/listing/render.mjs
 ```
+
+## Before publication
+
+- **Sign-in.** Google's review criteria say that users must not enter credentials
+  after they sign in to Google
+  (https://developers.google.com/workspace/marketplace/about-app-review). The pasted
+  key can be refused for that. Replace it with Toffu's OAuth sign-in first.
+- `mcp.toffu.ai` supports `X-Toffu-Read-Only` (see Behaviour).
+- https://toffu.ai/privacy names this add-on: the selected cells, the range name and
+  the question go to Toffu.
+- New screenshots from a real sheet.
 
 ## Publish (needs the Google account that will own the app)
 

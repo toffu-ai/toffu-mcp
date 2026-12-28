@@ -34,6 +34,7 @@ What you can ask
 How it works
 - Toffu reads the cells you selected. When they do not explain the answer, it can read the ad accounts you connected in Toffu.
 - If you ask for a change, the answer is a written draft. To make the change, ask for it in Toffu at toffu.ai and approve it there.
+- Hidden and filtered rows are left out, so the answer is about what you see.
 - The add-on only reads. It does not change your ad accounts.
 - A cell that has content is replaced only after you click Replace.
 
@@ -43,7 +44,7 @@ What you need
 
 Your data
 - The add-on works only in the spreadsheet where you open it.
-- When you click Ask Toffu, your question, the selected cells and the name of the range go to Toffu. Nothing is sent before that click.
+- When you click Ask Toffu, your question, the selected cells and the name of the range go to Toffu. No sheet data is sent before that click. When you save your key, the add-on sends it to Toffu to check it.
 - Your key is stored in your own Google user properties for this add-on. You can remove it from the side panel.
 
 Limits: up to 5,000 cells for each question. A long question can take several minutes; keep the side panel open.
@@ -53,7 +54,7 @@ Limits: up to 5,000 cells for each question. A long question can take several mi
 
 ```
 You need no ad account. This login is already connected to a test ad account.
-Email: or+chatgpt-review@toffu.ai
+Email:
 Password:
 
 1. Sign in at https://toffu.ai with this login.
@@ -66,7 +67,7 @@ Password:
 The answer is written to the cell to the right of the selection. The add-on makes no change to an ad account.
 ```
 
-The founder types the password; it is the one in the ChatGPT plugin listing.
+The founder types the email and password; they are the ones in the ChatGPT plugin listing.
 
 ## OAuth scopes and why
 
