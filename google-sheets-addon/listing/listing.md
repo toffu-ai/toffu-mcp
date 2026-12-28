@@ -7,13 +7,13 @@ detailed description under 16,000).
 - **Application name:** Toffu: AI Marketing Agent
 - **Short description:** Select cells, ask a question about your ads, and get the answer in the sheet. Toffu can also read your connected ad accounts.
 - **Category:** the marketing category if the form has one, else the closest business category
-- **Pricing:** Free of charge with paid features (the add-on is free; it needs a Toffu account, and questions use that account's credits)
+- **Pricing:** Free of charge with paid features (the add-on is free; questions use the credits of the Toffu workspace)
 - **Terms of service:** https://toffu.ai/terms
 - **Privacy policy:** https://toffu.ai/privacy
 - **Support:** https://toffu.ai/support
 - **Icons:** `icon-32.png`, `icon-48.png`, `icon-96.png`, `icon-128.png`
 - **Banner:** `banner-220x140.png`
-- **Screenshots (1280x800):** `screenshot-1-explain.png`, `screenshot-2-draft.png`, `screenshot-3-key.png`
+- **Screenshots (1280x800):** `screenshot-1-explain.png`, `screenshot-2-draft.png`, `screenshot-3-sign-in.png`
 
 The screenshots show the real side panel next to a drawn grid with invented
 numbers. Google asks for screenshots that show the app accurately: after the
@@ -34,18 +34,18 @@ What you can ask
 How it works
 - Toffu reads the cells you selected. When they do not explain the answer, it can read the ad accounts you connected in Toffu.
 - If you ask for a change, the answer is a written draft. To make the change, ask for it in Toffu at toffu.ai and approve it there.
-- Hidden and filtered rows are left out, so the answer is about what you see.
+- Hidden rows and columns, and rows hidden by a filter, are left out. Rows hidden only by a filter view are still sent.
 - The add-on only reads. It does not change your ad accounts.
 - A cell that has content is replaced only after you click Replace.
 
 What you need
-- A Toffu account and a Toffu key. To create the key, open toffu.ai/integrations, click the MCP Server card, type a name and click New key. Then paste the key in the side panel.
-- Questions use the credits of your Toffu account.
+- To connect Toffu, click Sign in to Toffu in the side panel and approve on the page that opens.
+- Questions use the credits of your Toffu workspace.
 
 Your data
 - The add-on works only in the spreadsheet where you open it.
-- When you click Ask Toffu, your question, the selected cells and the name of the range go to Toffu. No sheet data is sent before that click. When you save your key, the add-on sends it to Toffu to check it.
-- Your key is stored in your own Google user properties for this add-on. You can remove it from the side panel.
+- When you click Ask Toffu, your question, the selected cells and the name of the range go to Toffu. No sheet data is sent before that click.
+- Your sign-in is stored in your own Google user properties for this add-on. Sign out in the side panel removes it.
 
 Limits: up to 5,000 cells for each question. A long question can take several minutes; keep the side panel open.
 ```
@@ -58,8 +58,8 @@ Email:
 Password:
 
 1. Sign in at https://toffu.ai with this login.
-2. Open https://toffu.ai/integrations, click the MCP Server card, type "review" as the key name and click New key. Copy the key.
-3. In a spreadsheet, open Extensions > Toffu: AI Marketing Agent > Ask about the selected range. Paste the key and click Save key.
+2. In a spreadsheet, open Extensions > Toffu: AI Marketing Agent > Ask about the selected range.
+3. Click Sign in to Toffu and approve on the page that opens. Go back to the spreadsheet.
 4. Type a few cells, for example campaign names and costs, select them, and ask one of these:
    - Which of these campaigns costs the most?
    - List my campaigns.
@@ -75,4 +75,4 @@ The founder types the email and password; they are the ones in the ChatGPT plugi
 | --- | --- |
 | `spreadsheets.currentonly` | Read the selected cells and write the answer in the open spreadsheet only |
 | `script.container.ui` | Show the side panel and the menu |
-| `script.external_request` | Send the question and the selected cells to `mcp.toffu.ai` |
+| `script.external_request` | Send the sign-in, the question and the selected cells to `mcp.toffu.ai` |

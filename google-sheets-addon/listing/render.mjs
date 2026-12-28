@@ -27,17 +27,19 @@ const DRAFT = "Lower the Brand daily budget to its week 2 level.\n\nDraft, not a
 const logo = `data:image/png;base64,${read("../../assets/toffu-logo.png").toString("base64")}`;
 const browser = await chromium.launch();
 
-async function open({ key, answer, rows = ROWS, working = 0 }) {
+async function open({ token, answer, rows = ROWS, working = 0 }) {
   const sheet = makeSheet(rows);
   let polls = working;
-  const fetch = (_, o) => {
-    const { id, method } = JSON.parse(o.payload);
-    const body = method === "initialize" ? {} : polls-- > 0
+  const fetch = (url, o) => {
+    const oauth = { "/oauth/register": [201, { client_id: "c1" }], "/oauth/token": [200, { access_token: "a1", refresh_token: "r1", expires_in: 3600 }] }[new URL(url).pathname];
+    if (oauth) return { getResponseCode: () => oauth[0], getContentText: () => JSON.stringify(oauth[1]) };
+    const { id } = JSON.parse(o.payload);
+    const body = polls-- > 0
       ? { success: true, status: "working", session_id: "s1" } : { success: true, response: answer };
     return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ jsonrpc: "2.0", id,
       result: { content: [{ type: "text", text: JSON.stringify(body) }] } }) };
   };
-  const addon = loadAddon({ sheet, select: [1, 1, 7, 5], fetch, key });
+  const addon = loadAddon({ sheet, select: [1, 1, 7, 5], fetch, token });
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await page.exposeFunction("gs", (name, args) => {
     try { return { ok: JSON.parse(JSON.stringify(addon[name](...args) ?? null)) }; } catch (e) { return { error: e.message }; }
@@ -45,7 +47,7 @@ async function open({ key, answer, rows = ROWS, working = 0 }) {
   const bridge = `<script>window.google={script:{get run(){let ok,bad;const p=new Proxy({},{get:(_,n)=>
     n==="withSuccessHandler"?f=>(ok=f,p):n==="withFailureHandler"?f=>(bad=f,p):
     (...a)=>{parent.gs(n,a).then(r=>r.error?bad(new Error(r.error)):ok(r.ok))}});return p}}};<\/script>`;
-  const panel = read("../src/Sidebar.html").toString().replace("<head>", "<head>" + bridge).replace("POLL_MS = 10000", "POLL_MS = 50");
+  const panel = read("../src/Sidebar.html").toString().replace("<head>", "<head>" + bridge).replace("POLL_MS = 10000", "POLL_MS = 50").replace("SIGN_IN_POLL_MS = 3000", "SIGN_IN_POLL_MS = 50");
   await page.setContent(`<style>
     body{margin:0;display:flex;height:800px;font:14px Arial;color:#202124;background:#fff}
     main{flex:1;overflow:hidden} table{border-collapse:collapse;table-layout:fixed;width:960px}
@@ -69,12 +71,12 @@ async function open({ key, answer, rows = ROWS, working = 0 }) {
   }, [...sheet.cells]);
   await draw();
   await page.evaluate((html) => { document.querySelector("iframe").srcdoc = html; }, panel);
-  return { page, sheet, draw, panel: page.frameLocator("iframe") };
+  return { page, sheet, draw, addon, panel: page.frameLocator("iframe") };
 }
 
 // 1. Explain the numbers. The answer comes after two "still working" replies.
 {
-  const { page, panel, sheet, draw } = await open({ key: "k", answer: ANSWER, working: 2 });
+  const { page, panel, sheet, draw } = await open({ token: "k", answer: ANSWER, working: 2 });
   await panel.locator("#question").fill("Why did the total cost per lead go up in week 3?");
   await panel.locator("#send").click();
   await panel.getByText("Written to cell F1.").waitFor();
@@ -84,7 +86,7 @@ async function open({ key, answer, rows = ROWS, working = 0 }) {
 }
 // 2. A change comes back as a draft.
 {
-  const { page, panel, draw } = await open({ key: "k", answer: DRAFT });
+  const { page, panel, draw } = await open({ token: "k", answer: DRAFT });
   await panel.locator("#question").fill("What should I change in Brand next week?");
   await panel.locator("#send").click();
   await panel.getByText("Written to cell F1.").waitFor();
@@ -92,21 +94,33 @@ async function open({ key, answer, rows = ROWS, working = 0 }) {
   await draw();
   await page.screenshot({ path: out("screenshot-2-draft.png") });
 }
-// 3. First use: add the key. It leaves the panel after it is saved.
+// 3. First use: sign in. The panel moves on by itself when the other tab is done.
 {
-  const { page, panel } = await open({ answer: ANSWER });
-  await panel.locator("#key").waitFor();
-  await page.screenshot({ path: out("screenshot-3-key.png") });
-  await panel.locator("#key").fill("toffu_example");
-  await panel.locator("#save").click();
+  const { page, panel, addon } = await open({ answer: ANSWER });
+  const link = panel.locator("#signIn");
+  await link.waitFor();
+  await page.screenshot({ path: out("screenshot-3-sign-in.png") });
+  const url = await link.getAttribute("href");
+  await page.context().route("https://mcp.toffu.ai/**", (route) => route.fulfill({ body: "sign-in page" }));
+  const [tab] = await Promise.all([page.context().waitForEvent("page"), link.click()]);
+  assert.equal(tab.url(), url);
+  // The button gets a new link, so a failed try can be repeated.
+  await panel.locator(`#signIn:not([href="${url}"])`).waitFor();
+  const { method, args } = JSON.parse(new URL(url).searchParams.get("state"));
+  addon[method]({ parameter: { code: "code1", ...args } });
   await panel.locator("#question").waitFor();
-  assert.equal(await panel.locator("#key").inputValue(), "");
+  // A sign-in that Toffu ended brings the button back.
+  addon.props.clear();
+  await panel.locator("#question").fill("q");
+  await panel.locator("#send").click();
+  await panel.getByText("Sign in to Toffu first.").waitFor();
+  await link.waitFor();
 }
 // 4. Checks only: an occupied cell needs a click, and an answer never becomes HTML.
 {
   const evil = '<img src=x onerror="document.title=1">';
   const rows = ROWS.map((row, i) => (i ? row : [...row, "mine"]));
-  const { panel, sheet } = await open({ key: "k", answer: evil, rows });
+  const { panel, sheet } = await open({ token: "k", answer: evil, rows });
   await panel.locator("#question").fill("q");
   await panel.locator("#send").click();
   await panel.getByText("Cell F1 has content.").waitFor();

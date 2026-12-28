@@ -8,14 +8,15 @@
   body { margin: 0; padding: 16px; font: 13px/1.45 Arial, sans-serif; color: #202124; background: #fff; }
   [hidden] { display: none !important; }
   label { display: block; font-weight: bold; margin-bottom: 6px; }
-  textarea, input { width: 100%; font: inherit; color: inherit; border: 1px solid #dadce0; border-radius: 4px; padding: 8px; }
+  textarea { width: 100%; font: inherit; color: inherit; border: 1px solid #dadce0; border-radius: 4px; padding: 8px; }
   textarea { min-height: 92px; resize: vertical; }
-  textarea:focus, input:focus { outline: 2px solid #1a73e8; outline-offset: -1px; border-color: transparent; }
+  textarea:focus { outline: 2px solid #1a73e8; outline-offset: -1px; border-color: transparent; }
   button { font: inherit; font-weight: bold; border-radius: 4px; padding: 8px 14px; cursor: pointer; border: 1px solid #dadce0; background: #fff; color: #3c4043; }
   button.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
   button:disabled { opacity: .5; cursor: default; }
   button.link { border: 0; padding: 0; background: none; font-weight: normal; color: #5f6368; text-decoration: underline; }
   a { color: #1a73e8; }
+  a.button { display: inline-block; font-weight: bold; border-radius: 4px; padding: 8px 14px; background: #1a73e8; color: #fff; text-decoration: none; }
   .row { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; gap: 8px; }
   .range { background: #f1f3f4; border-radius: 4px; padding: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; gap: 8px; }
   .range b { overflow-wrap: anywhere; }
@@ -23,21 +24,14 @@
   .answer { border-top: 1px solid #dadce0; margin-top: 14px; padding-top: 12px; }
   .answer p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 10px; }
   .error { background: #fce8e6; color: #a50e0e; border-radius: 4px; padding: 8px; margin-top: 12px; overflow-wrap: anywhere; }
-  .steps { padding-left: 18px; margin: 0 0 14px; }
   .foot { margin-top: 18px; }
 </style>
 </head>
 <body>
   <section id="setup" hidden>
-    <ol class="steps">
-      <li>Open <a href="https://toffu.ai/integrations">Integrations in Toffu</a> and click the MCP Server card.</li>
-      <li>Type a name for the key and click New key.</li>
-      <li>Copy the key and paste it here.</li>
-    </ol>
-    <p class="muted">No Toffu account yet? <a href="https://toffu.ai">Create one</a>. In a workspace that an agency manages, an owner or admin creates the key.</p>
-    <label for="key">Toffu key</label>
-    <input id="key" type="password" autocomplete="off" spellcheck="false">
-    <div class="row"><button id="save" class="primary">Save key</button></div>
+    <p>Ask about the cells you select. Toffu can also read the ad accounts you connect to it.</p>
+    <div class="row"><a id="signIn" class="button" hidden>Sign in to Toffu</a><span id="signInText" class="muted" role="status"></span></div>
+    <p class="muted">Toffu opens in a new tab. Come back here when it says that you are connected.</p>
   </section>
 
   <section id="ask" hidden>
@@ -51,13 +45,15 @@
       <div id="written" class="muted"></div>
       <div id="notice" class="muted"></div>
     </div>
-    <div class="foot muted">The selected cells and your question go to Toffu. <button id="remove" class="link">Remove key</button></div>
+    <div class="foot muted">The selected cells and your question go to Toffu. <button id="remove" class="link">Sign out</button></div>
   </section>
 
   <div id="error" class="error" role="alert" hidden></div>
 
 <script>
   var POLL_MS = 10000;
+  var SIGN_IN_POLL_MS = 3000;
+  var SIGN_IN_MS = 25 * 60 * 1000; // a sign-in link works for an hour
   var MAX_WAIT_MS = 20 * 60 * 1000;
   var pending = null; // {answer, target} of the answer on screen
 
@@ -78,7 +74,7 @@
   }
 
   function busy(on, text) {
-    ['send', 'save', 'remove', 'replace'].forEach(function (id) { el(id).disabled = on; });
+    ['send', 'remove', 'replace'].forEach(function (id) { el(id).disabled = on; });
     el('progress').textContent = on ? text || '' : '';
   }
 
@@ -86,12 +82,17 @@
   function action(text, work) {
     show('error', false);
     busy(true, text);
-    return work().catch(fail).then(function () { busy(false); });
+    return work().catch(function (error) {
+      fail(error);
+      // The sign-in can have ended: then the panel offers a new one.
+      return run('isSignedIn').then(function (yes) { if (!yes) return run('getState').then(render); }, function () {});
+    }).then(function () { busy(false); });
   }
 
   function render(state) {
-    show('setup', !state.hasKey);
-    show('ask', state.hasKey);
+    show('setup', !state.signedIn);
+    show('ask', state.signedIn);
+    if (!state.signedIn) offerSignIn();
     el('range').textContent = state.selection || 'No cells selected';
   }
 
@@ -117,7 +118,7 @@
     if (reply.status === 'failed') return Promise.reject(new Error(reply.error));
     if (reply.status !== 'working') return Promise.resolve(reply);
     if (Date.now() > deadline) {
-      return Promise.reject(new Error('Toffu is still working after 20 minutes. Look for the answer in your chats at https://toffu.ai.'));
+      return Promise.reject(new Error('No answer after 20 minutes. Look for the answer in your chats at https://toffu.ai.'));
     }
     el('progress').textContent = 'Toffu is still working. Keep this panel open.';
     return wait(POLL_MS)
@@ -135,13 +136,46 @@
     });
   }
 
-  el('save').onclick = function () {
-    action('', function () {
-      return run('saveKey', el('key').value).then(function (state) { el('key').value = ''; render(state); });
-    });
+  // A sign-in link works once and for a limited time, so the button gets a new
+  // one after each click and while the panel stays open.
+  var renewal;
+  function newLink() {
+    clearTimeout(renewal);
+    renewal = setTimeout(function () { if (!el('setup').hidden) newLink().catch(function () {}); }, SIGN_IN_MS);
+    return run('getSignInUrl').then(function (url) { el('signIn').href = url; });
+  }
+
+  // The link is ready before the click, so no browser blocks the new tab.
+  function offerSignIn() {
+    show('signIn', false);
+    el('signInText').textContent = 'Getting the sign-in link.';
+    return newLink().then(function () {
+      show('signIn', true);
+      el('signInText').textContent = '';
+    }, function (error) { el('signInText').textContent = ''; fail(error); });
+  }
+
+  var waiting = false;
+  function waitForSignIn(deadline) {
+    if (Date.now() > deadline) { waiting = false; el('signInText').textContent = ''; return; }
+    return wait(SIGN_IN_POLL_MS)
+      .then(function () { return run('isSignedIn'); })
+      .catch(function () { return false; })
+      .then(function (yes) {
+        if (!yes) return waitForSignIn(deadline);
+        waiting = false;
+        el('signInText').textContent = '';
+        return run('getState').then(render, fail);
+      });
+  }
+  el('signIn').onclick = function () {
+    show('error', false);
+    el('signInText').textContent = 'Waiting for the other tab.';
+    if (!waiting) { waiting = true; waitForSignIn(Date.now() + SIGN_IN_MS); }
+    setTimeout(function () { newLink().catch(function () {}); }, 1000); // after the browser took this one
   };
   el('remove').onclick = function () {
-    action('', function () { return run('removeKey').then(function (state) { show('result', false); render(state); }); });
+    action('', function () { return run('signOut').then(function (state) { show('result', false); render(state); }); });
   };
   el('refresh').onclick = function () {
     run('getSelection').then(function (label) { el('range').textContent = label || 'No cells selected'; }, fail);

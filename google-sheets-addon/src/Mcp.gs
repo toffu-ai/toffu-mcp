@@ -1,6 +1,6 @@
 /**
  * Calls to Toffu's hosted MCP server (streamable HTTP, stateless).
- * The user's key goes only to this host, and never to the sidebar.
+ * The user's access token goes only to this host, and never to the sidebar.
  */
 var MCP_URL = 'https://mcp.toffu.ai/mcp';
 
@@ -12,7 +12,7 @@ function temporaryError_(text) {
 }
 
 /** Runs one MCP method and returns its `result`. Throws an Error the user can read. */
-function mcpRequest_(key, method, params) {
+function mcpRequest_(token, method, params) {
   var id = Utilities.getUuid();
   var response;
   try {
@@ -20,7 +20,7 @@ function mcpRequest_(key, method, params) {
       method: 'post',
       contentType: 'application/json',
       headers: {
-        Authorization: 'Bearer ' + key,
+        Authorization: 'Bearer ' + token,
         Accept: 'application/json, text/event-stream',
         // Cells can hold text that other people wrote. With this header the
         // server refuses every change for the whole run, whatever the text says.
@@ -35,8 +35,9 @@ function mcpRequest_(key, method, params) {
   }
   var status = response.getResponseCode();
   if (status === 401 || status === 403) {
-    throw new Error('Toffu did not accept this key. Remove it here and add a new one. '
-      + 'If a new key fails too, ask your Toffu admin whether AI apps are blocked for you.');
+    if (status === 401) forgetSignIn_();
+    throw new Error('Toffu refused this sign-in. Sign in again. '
+      + 'If that fails too, ask your Toffu admin whether AI apps are blocked for you.');
   }
   if (status !== 200) {
     var text = 'Toffu could not answer (HTTP ' + status + '). Try again in a minute.';
@@ -68,8 +69,8 @@ function findMcpReply_(body, id) {
 }
 
 /** Calls a Toffu tool and returns the object in its text result. */
-function callToffuTool_(key, name, args) {
-  var result = mcpRequest_(key, 'tools/call', { name: name, arguments: args });
+function callToffuTool_(token, name, args) {
+  var result = mcpRequest_(token, 'tools/call', { name: name, arguments: args });
   var text = (result.content || [])
     .filter(function (block) { return block.type === 'text'; })
     .map(function (block) { return block.text; })
@@ -80,13 +81,4 @@ function callToffuTool_(key, name, args) {
   if (!data || typeof data !== 'object') return { success: true, response: text };
   if (data.success === false) throw new Error(data.error || 'Toffu could not answer this question.');
   return data;
-}
-
-/** Throws when Toffu does not accept the key. */
-function checkKey_(key) {
-  mcpRequest_(key, 'initialize', {
-    protocolVersion: '2025-06-18',
-    capabilities: {},
-    clientInfo: { name: 'toffu-google-sheets', version: '1.0.0' }
-  });
 }
