@@ -37,7 +37,7 @@ function isSignedIn() {
 }
 
 function signOut() {
-  PropertiesService.getUserProperties().deleteProperty(TOKENS_PROPERTY);
+  withUserLock_(forgetSignIn_); // or a renewal in another panel saves the tokens again
   return getState();
 }
 
@@ -72,24 +72,43 @@ function authCallback(request) {
 /** A token that works now. Renews it first when it is about to end. */
 function accessToken_() {
   var tokens = tokens_();
-  if (tokens && tokens.expiresAt - Date.now() > RENEW_BEFORE_MS) return tokens.access;
   if (!tokens) throw new Error('Sign in to Toffu first.');
+  return works_(tokens) ? tokens.access : renewedToken_();
+}
+
+/** A new token. `refused` is one that Toffu did not accept, whatever its date says. */
+function renewedToken_(refused) {
   // A refresh token works once: two panels must not use the same one.
+  return withUserLock_(function () {
+    var tokens = tokens_();
+    if (!tokens) throw new Error('Sign in to Toffu first.');
+    if (works_(tokens) && tokens.access !== refused) return tokens.access; // another panel renewed it
+    var reply;
+    try {
+      reply = tokenRequest_({ grant_type: 'refresh_token', refresh_token: tokens.refresh, client_id: clientId_() });
+    } catch (e) {
+      if (e.temporary) throw e;
+      forgetSignIn_(); // the panel then offers a new sign-in
+      throw new Error('Your Toffu sign-in has ended. Sign in again.');
+    }
+    return saveTokens_(reply).access;
+  });
+}
+
+function works_(tokens) {
+  return tokens.expiresAt - Date.now() > RENEW_BEFORE_MS;
+}
+
+function withUserLock_(work) {
   var lock = LockService.getUserLock();
   if (!lock.tryLock(20000)) throw temporaryError_('Toffu is busy. Try again in a minute.');
   try {
-    tokens = tokens_();
-    if (!tokens) throw new Error('Sign in to Toffu first.');
-    if (tokens.expiresAt - Date.now() > RENEW_BEFORE_MS) return tokens.access;
-    return saveTokens_(tokenRequest_({
-      grant_type: 'refresh_token', refresh_token: tokens.refresh, client_id: clientId_()
-    })).access;
+    return work();
   } finally {
     lock.releaseLock();
   }
 }
 
-/** Toffu refused the sign-in: forget it, so the panel offers a new one. */
 function forgetSignIn_() {
   PropertiesService.getUserProperties().deleteProperty(TOKENS_PROPERTY);
 }
@@ -122,8 +141,7 @@ function tokenRequest_(fields) {
   var status = response.getResponseCode();
   if (status === 200) return JSON.parse(response.getContentText());
   if (status === 429 || status >= 500) throw temporaryError_('Toffu could not answer (HTTP ' + status + '). Try again in a minute.');
-  forgetSignIn_();
-  throw new Error('Your Toffu sign-in has ended. Sign in again.');
+  throw new Error('Toffu refused the sign-in (HTTP ' + status + ').');
 }
 
 /** The add-on's public client ID. Registered once, at the first sign-in. */
@@ -145,7 +163,7 @@ function register_(properties) {
   var response = UrlFetchApp.fetch(TOFFU_HOST + '/oauth/register', {
     method: 'post',
     contentType: 'application/json',
-    payload: JSON.stringify({ client_name: 'Google Sheets', redirect_uris: [redirectUri_()] }),
+    payload: JSON.stringify({ client_name: 'Toffu spreadsheet add-on', redirect_uris: [redirectUri_()] }),
     muteHttpExceptions: true
   });
   if (response.getResponseCode() !== 201) throw new Error('Could not reach Toffu. Try again in a minute.');

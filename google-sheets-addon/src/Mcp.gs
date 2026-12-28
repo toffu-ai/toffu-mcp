@@ -11,8 +11,13 @@ function temporaryError_(text) {
   return error;
 }
 
-/** Runs one MCP method and returns its `result`. Throws an Error the user can read. */
-function mcpRequest_(token, method, params) {
+/**
+ * Runs one MCP method and returns its `result`. Throws an Error the user can read.
+ * Toffu also answers 401 when it cannot check a good token for a moment. So a 401
+ * renews the token and asks again, and only a refused renewal ends the sign-in.
+ */
+function mcpRequest_(method, params, renewed) {
+  var token = renewed || accessToken_();
   var id = Utilities.getUuid();
   var response;
   try {
@@ -34,9 +39,12 @@ function mcpRequest_(token, method, params) {
     throw temporaryError_('Could not reach Toffu. Try again in a minute.');
   }
   var status = response.getResponseCode();
-  if (status === 401 || status === 403) {
-    if (status === 401) forgetSignIn_();
-    throw new Error('Toffu refused this sign-in. Sign in again. '
+  if (status === 401) {
+    if (!renewed) return mcpRequest_(method, params, renewedToken_(token));
+    throw temporaryError_('Toffu could not check your sign-in. Try again in a minute.');
+  }
+  if (status === 403) {
+    throw new Error('Toffu refused this sign-in. Sign out and sign in again. '
       + 'If that fails too, ask your Toffu admin whether AI apps are blocked for you.');
   }
   if (status !== 200) {
@@ -69,8 +77,8 @@ function findMcpReply_(body, id) {
 }
 
 /** Calls a Toffu tool and returns the object in its text result. */
-function callToffuTool_(token, name, args) {
-  var result = mcpRequest_(token, 'tools/call', { name: name, arguments: args });
+function callToffuTool_(name, args) {
+  var result = mcpRequest_('tools/call', { name: name, arguments: args });
   var text = (result.content || [])
     .filter(function (block) { return block.type === 'text'; })
     .map(function (block) { return block.text; })

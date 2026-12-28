@@ -14,9 +14,9 @@ listing/   Marketplace text and images, and the script that makes the images
 
 - `send_message` starts the question. A long one returns `working`, and the panel
   collects the answer with `get_task_result` every 10 seconds, for up to 20 minutes.
-- Every request carries `X-Toffu-Read-Only: 1`. Cells can hold text from other
-  people, so the server must refuse every change during these runs. **Do not
-  publish before `mcp.toffu.ai` supports this header**: an older server ignores it.
+- Cells can hold text from other people, so the server must refuse every change during
+  these runs. It does so for every client that signs in with OAuth. Each question also
+  carries `X-Toffu-Read-Only: 1`, which asks for the same thing.
 - A failed check for the answer (network, restart, HTTP 429 or 5xx) does not end the
   wait: the question is already paid for.
 - More than 5,000 cells is an error, not a silent cut. More than one block of cells too.
@@ -41,7 +41,6 @@ NODE_PATH=<folder>/node_modules node google-sheets-addon/listing/render.mjs
 
 ## Before publication
 
-- `mcp.toffu.ai` supports `X-Toffu-Read-Only` (see Behaviour).
 - https://toffu.ai/privacy names this add-on: the selected cells, the range name and
   the question go to Toffu.
 - New screenshots from a real sheet.

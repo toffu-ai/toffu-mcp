@@ -44,7 +44,7 @@ function askToffu(question) {
   var list = SpreadsheetApp.getActiveRangeList();
   if (list && list.getRanges().length > 1) throw new Error('You selected more than one block of cells. Select one block.');
   var data = readRange_(range);
-  var reply = toReply_(callToffuTool_(accessToken_(), 'send_message', {
+  var reply = toReply_(callToffuTool_('send_message', {
     message: buildMessage_(question, rangeLabel_(range), data)
   }));
   reply.hidden = data.hidden;
@@ -60,7 +60,7 @@ function askToffu(question) {
  */
 function checkAnswer(sessionId) {
   try {
-    return toReply_(callToffuTool_(accessToken_(), 'get_task_result', { session_id: String(sessionId) }));
+    return toReply_(callToffuTool_('get_task_result', { session_id: String(sessionId) }));
   } catch (e) {
     return e.temporary ? { status: 'working', sessionId: sessionId } : { status: 'failed', error: e.message };
   }

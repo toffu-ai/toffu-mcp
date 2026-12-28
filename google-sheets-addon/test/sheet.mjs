@@ -64,7 +64,7 @@ export function loadAddon({ sheet, select, fetch, token, expiresIn = 3600, block
         const builder = {
           withMethod: (m) => { state.method = m; return builder; },
           withArgument: (k, v) => { state.args[k] = v; return builder; },
-          withTimeout: () => builder,
+          withTimeout: (seconds) => { if (seconds > 3600) throw new Error("timeout too long"); return builder; },
           createToken: () => JSON.stringify(state),
         };
         return builder;
