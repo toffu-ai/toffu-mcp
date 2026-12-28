@@ -1,0 +1,48 @@
+# Toffu for Google Sheets
+
+An editor add-on (Apps Script). It sends the selected range and a question to
+Toffu's MCP server (`https://mcp.toffu.ai/mcp`) with the user's Toffu key, and
+writes the answer to the cell to the right of the selection.
+
+```
+src/       the Apps Script project: Code.gs, Mcp.gs, Sidebar.html, appsscript.json
+test/      Node tests with an in-memory sheet
+listing/   Marketplace text and images, and the script that makes the images
+```
+
+## Behaviour
+
+- `send_message` starts the question. A long one returns `working`, and the panel
+  collects the answer with `get_task_result` every 10 seconds, for up to 20 minutes.
+- Every request carries `X-Toffu-Read-Only: 1`. Cells can hold text from other
+  people, so the server must refuse every change during these runs. **Do not
+  publish before `mcp.toffu.ai` supports this header**: an older server ignores it.
+- More than 5,000 cells is an error, not a silent cut.
+- Answers are stored as text, so one that starts with `=` never runs as a formula.
+- The key is kept in the user's own Apps Script user properties. The panel never
+  gets it back.
+
+## Test
+
+```bash
+node --test google-sheets-addon/test/addon.test.mjs
+# side panel flows in Chrome, and the listing images; needs playwright
+NODE_PATH=<folder>/node_modules node google-sheets-addon/listing/render.mjs
+```
+
+## Publish (needs the Google account that will own the app)
+
+1. Create a standard Google Cloud project with billing on. Enable the Apps Script
+   API and the Google Workspace Marketplace SDK.
+2. In `google-sheets-addon/src`, run `npx @google/clasp login`, then
+   `npx @google/clasp create-script --type standalone --title "Toffu: AI Marketing Agent"`,
+   check that `appsscript.json` is unchanged, and run `npx @google/clasp push`.
+3. In the script's Project Settings, set the Cloud project from step 1.
+4. Deploy > Test deployments: try it in a real sheet. Take the screenshots there.
+5. OAuth consent screen: external, the three scopes in `listing/listing.md`. The
+   Cloud console shows if a scope needs verification; Google approves the listing
+   only after that verification.
+6. Create a script version. In the Marketplace SDK choose Editor add-on, Sheets,
+   and enter the script ID and the version number.
+7. Fill the store listing from `listing/listing.md` and submit. The choice of
+   public or private cannot be changed later.

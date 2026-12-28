@@ -1,0 +1,83 @@
+/**
+ * Calls to Toffu's hosted MCP server (streamable HTTP, stateless).
+ * The user's key goes only to this host, and never to the sidebar.
+ */
+var MCP_URL = 'https://mcp.toffu.ai/mcp';
+
+/** Runs one MCP method and returns its `result`. Throws an Error the user can read. */
+function mcpRequest_(key, method, params) {
+  var id = Utilities.getUuid();
+  var response;
+  try {
+    response = UrlFetchApp.fetch(MCP_URL, {
+      method: 'post',
+      contentType: 'application/json',
+      headers: {
+        Authorization: 'Bearer ' + key,
+        Accept: 'application/json, text/event-stream',
+        // Cells can hold text that other people wrote. With this header the
+        // server refuses every change for the whole run, whatever the text says.
+        'X-Toffu-Read-Only': '1'
+      },
+      payload: JSON.stringify({ jsonrpc: '2.0', id: id, method: method, params: params }),
+      muteHttpExceptions: true,
+      followRedirects: false
+    });
+  } catch (e) {
+    throw new Error('Could not reach Toffu. Try again in a minute.');
+  }
+  var status = response.getResponseCode();
+  if (status === 401 || status === 403) {
+    throw new Error('Toffu did not accept this key. Create a new key in Toffu and save it here.');
+  }
+  if (status !== 200) {
+    throw new Error('Toffu could not answer (HTTP ' + status + '). Try again in a minute.');
+  }
+  var message = findMcpReply_(response.getContentText(), id);
+  if (!message) throw new Error('Toffu sent an answer that this add-on cannot read. Try again.');
+  if (message.error) throw new Error(message.error.message || 'Toffu refused the request.');
+  return message.result;
+}
+
+/** The JSON-RPC reply to request `id`, from a plain JSON body or an event stream. */
+function findMcpReply_(body, id) {
+  var candidates = [body];
+  body.split(/\r?\n\r?\n/).forEach(function (event) {
+    var data = event.split(/\r?\n/)
+      .filter(function (line) { return line.indexOf('data:') === 0; })
+      .map(function (line) { return line.slice(5).replace(/^ /, ''); })
+      .join('\n');
+    if (data) candidates.push(data);
+  });
+  for (var i = 0; i < candidates.length; i++) {
+    try {
+      var message = JSON.parse(candidates[i]);
+      if (message && message.id === id && (message.result || message.error)) return message;
+    } catch (e) { /* not JSON: the next candidate */ }
+  }
+  return null;
+}
+
+/** Calls a Toffu tool and returns the object in its text result. */
+function callToffuTool_(key, name, args) {
+  var result = mcpRequest_(key, 'tools/call', { name: name, arguments: args });
+  var text = (result.content || [])
+    .filter(function (block) { return block.type === 'text'; })
+    .map(function (block) { return block.text; })
+    .join('\n');
+  if (result.isError) throw new Error(text || 'Toffu could not run this request.');
+  var data;
+  try { data = JSON.parse(text); } catch (e) { data = null; }
+  if (!data || typeof data !== 'object') return { success: true, response: text };
+  if (data.success === false) throw new Error(data.error || 'Toffu could not answer this question.');
+  return data;
+}
+
+/** Throws when Toffu does not accept the key. */
+function checkKey_(key) {
+  mcpRequest_(key, 'initialize', {
+    protocolVersion: '2025-06-18',
+    capabilities: {},
+    clientInfo: { name: 'toffu-google-sheets', version: '1.0.0' }
+  });
+}

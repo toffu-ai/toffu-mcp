@@ -208,6 +208,12 @@ and sentences that look like credentials are removed from each skill.
 
 For local agents and terminals: `npx toffu signup`, then `npx toffu ask "<task>"`. See [cli/](cli/README.md).
 
+## Google Sheets add-on
+
+[`google-sheets-addon/`](google-sheets-addon/README.md) is the source of an add-on
+that asks Toffu about the selected cells and writes the answer into the sheet. It
+is not in the Workspace Marketplace yet.
+
 ## Tools
 
 - `send_message`: delegate any marketing task in plain language
