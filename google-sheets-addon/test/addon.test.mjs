@@ -112,6 +112,7 @@ test("sign-in: the code is exchanged with the verifier behind the challenge, onc
   const { payload } = toffu.to("/oauth/token")[0].options;
   assert.equal(createHash("sha256").update(payload.code_verifier).digest("base64url"), query.get("code_challenge"));
   assert.equal(payload.redirect_uri, query.get("redirect_uri"));
+  assert.equal(addon.lock.taken, 2); // the client registration and the save
   addon.askToffu("q");
   assert.equal(toffu.to("/mcp")[0].options.headers.Authorization, "Bearer a2");
   assert.ok(!JSON.stringify(addon.getState()).includes("a2"));
@@ -146,6 +147,7 @@ test("a refused renewal signs out, an outage does not", () => {
   const refused = start({ refuse: true });
   assert.throws(() => refused.askToffu("q"), /Sign in again/);
   assert.equal(refused.isSignedIn(), false);
+  assert.throws(() => start({ status: 404 }).askToffu("q"), /Try again in a minute/);
   const outage = start({ status: 503 });
   assert.throws(() => outage.askToffu("q"), /Try again in a minute/);
   assert.equal(outage.isSignedIn(), true);
@@ -184,9 +186,12 @@ test("a 401 renews the token and asks again; only a refused renewal signs out", 
   assert.equal(ended.isSignedIn(), false);
 });
 
-test("a blocked user reads why and stays signed in", () => {
-  const addon = loadAddon({ sheet: makeSheet(ROWS), select: [1, 1, 3, 2], fetch: server({}, { status: 403 }).fetch, token: "a1" });
+test("a user whose admin blocks AI apps reads why, and the polls do not renew again and again", () => {
+  const toffu = authServer({ reject: ["a1", "a2"] });
+  const addon = loadAddon({ sheet: makeSheet(ROWS), select: [1, 1, 3, 2], fetch: toffu.fetch, token: "a1" });
   assert.throws(() => addon.askToffu("q"), /AI apps are blocked/);
+  for (let i = 0; i < 5; i++) addon.checkAnswer("s1");
+  assert.equal(toffu.to("/oauth/token").length, 1);
   assert.equal(addon.isSignedIn(), true);
 });
 

@@ -3,6 +3,7 @@
  * The user's access token goes only to this host, and never to the sidebar.
  */
 var MCP_URL = 'https://mcp.toffu.ai/mcp';
+var NO_HELP_KEY = 'renewal_did_not_help';
 
 /** An error that can go away by itself: the network, a restart, too many requests. */
 function temporaryError_(text) {
@@ -15,6 +16,8 @@ function temporaryError_(text) {
  * Runs one MCP method and returns its `result`. Throws an Error the user can read.
  * Toffu also answers 401 when it cannot check a good token for a moment. So a 401
  * renews the token and asks again, and only a refused renewal ends the sign-in.
+ * It answers 401 for a user whose admin blocks AI apps too: there a renewal works
+ * but does not help, so the next one waits.
  */
 function mcpRequest_(method, params, renewed) {
   var token = renewed || accessToken_();
@@ -40,12 +43,11 @@ function mcpRequest_(method, params, renewed) {
   }
   var status = response.getResponseCode();
   if (status === 401) {
-    if (!renewed) return mcpRequest_(method, params, renewedToken_(token));
-    throw temporaryError_('Toffu could not check your sign-in. Try again in a minute.');
-  }
-  if (status === 403) {
-    throw new Error('Toffu refused this sign-in. Sign out and sign in again. '
-      + 'If that fails too, ask your Toffu admin whether AI apps are blocked for you.');
+    var cache = CacheService.getUserCache();
+    if (!renewed && !cache.get(NO_HELP_KEY)) return mcpRequest_(method, params, renewedToken_(token));
+    if (renewed) cache.put(NO_HELP_KEY, '1', 300);
+    throw temporaryError_('Toffu did not accept your sign-in. Try again in a few minutes. '
+      + 'If it still fails, ask your Toffu admin whether AI apps are blocked for you.');
   }
   if (status !== 200) {
     var text = 'Toffu could not answer (HTTP ' + status + '). Try again in a minute.';

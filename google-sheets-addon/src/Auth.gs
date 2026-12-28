@@ -54,13 +54,14 @@ function authCallback(request) {
   } else {
     cache.remove('sign_in_' + params.attempt);
     try {
-      saveTokens_(tokenRequest_({
+      var reply = tokenRequest_({
         grant_type: 'authorization_code',
         code: params.code,
         code_verifier: verifier,
         redirect_uri: redirectUri_(),
         client_id: clientId_()
-      }));
+      });
+      withUserLock_(function () { saveTokens_(reply); }); // a renewal in a panel must not overwrite it
       message = 'Toffu is connected. Close this tab and go back to your spreadsheet.';
     } catch (e) {
       message = 'Toffu could not finish the sign-in. Close this tab and try again from the side panel.';
@@ -140,7 +141,8 @@ function tokenRequest_(fields) {
   }
   var status = response.getResponseCode();
   if (status === 200) return JSON.parse(response.getContentText());
-  if (status === 429 || status >= 500) throw temporaryError_('Toffu could not answer (HTTP ' + status + '). Try again in a minute.');
+  // Toffu refuses with 400 or 401. Anything else is the network or a proxy.
+  if (status !== 400 && status !== 401) throw temporaryError_('Toffu could not answer (HTTP ' + status + '). Try again in a minute.');
   throw new Error('Toffu refused the sign-in (HTTP ' + status + ').');
 }
 
