@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; font: 13px/1.45 Arial, sans-serif; color: #202124; background: #fff; }
+  [hidden] { display: none !important; }
+  label { display: block; font-weight: bold; margin-bottom: 6px; }
+  textarea, input { width: 100%; font: inherit; color: inherit; border: 1px solid #dadce0; border-radius: 4px; padding: 8px; }
+  textarea { min-height: 92px; resize: vertical; }
+  textarea:focus, input:focus { outline: 2px solid #1a73e8; outline-offset: -1px; border-color: transparent; }
+  button { font: inherit; font-weight: bold; border-radius: 4px; padding: 8px 14px; cursor: pointer; border: 1px solid #dadce0; background: #fff; color: #3c4043; }
+  button.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.link { border: 0; padding: 0; background: none; font-weight: normal; color: #5f6368; text-decoration: underline; }
+  a { color: #1a73e8; }
+  .row { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; gap: 8px; }
+  .range { background: #f1f3f4; border-radius: 4px; padding: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; gap: 8px; }
+  .range b { overflow-wrap: anywhere; }
+  .muted { color: #5f6368; font-size: 12px; }
+  .answer { border-top: 1px solid #dadce0; margin-top: 14px; padding-top: 12px; }
+  .answer p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 10px; }
+  .error { background: #fce8e6; color: #a50e0e; border-radius: 4px; padding: 8px; margin-top: 12px; overflow-wrap: anywhere; }
+  .steps { padding-left: 18px; margin: 0 0 14px; }
+  .foot { margin-top: 18px; }
+</style>
+</head>
+<body>
+  <section id="setup" hidden>
+    <ol class="steps">
+      <li>Open <a href="https://toffu.ai/integrations">Integrations in Toffu</a> and click the MCP Server card.</li>
+      <li>Type a name for the key and click New key.</li>
+      <li>Copy the key and paste it here.</li>
+    </ol>
+    <p class="muted">No Toffu account yet? <a href="https://toffu.ai">Create one</a>. In a workspace that an agency manages, an owner or admin creates the key.</p>
+    <label for="key">Toffu key</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false">
+    <div class="row"><button id="save" class="primary">Save key</button></div>
+  </section>
+
+  <section id="ask" hidden>
+    <div class="range"><b id="range"></b><button id="refresh" class="link">Refresh</button></div>
+    <label for="question">Question</label>
+    <textarea id="question" dir="auto" maxlength="4000" placeholder="Why did cost per lead go up in week 3?"></textarea>
+    <div class="row"><button id="send" class="primary">Ask Toffu</button><span id="progress" class="muted" role="status"></span></div>
+    <div id="result" class="answer" hidden>
+      <p id="answer" dir="auto"></p>
+      <div id="occupied" class="row" hidden><span id="occupiedText"></span><button id="replace">Replace</button></div>
+      <div id="written" class="muted"></div>
+      <div id="notice" class="muted"></div>
+    </div>
+    <div class="foot muted">The selected cells and your question go to Toffu. <button id="remove" class="link">Remove key</button></div>
+  </section>
+
+  <div id="error" class="error" role="alert" hidden></div>
+
+<script>
+  var POLL_MS = 10000;
+  var MAX_WAIT_MS = 20 * 60 * 1000;
+  var pending = null; // {answer, target} of the answer on screen
+
+  function el(id) { return document.getElementById(id); }
+  function show(id, on) { el(id).hidden = !on; }
+
+  function run(name) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      runner[name].apply(runner, args);
+    });
+  }
+
+  function fail(error) {
+    el('error').textContent = String((error && error.message) || error).replace(/^(Error|Exception): /, '');
+    show('error', true);
+  }
+
+  function busy(on, text) {
+    ['send', 'save', 'remove', 'replace'].forEach(function (id) { el(id).disabled = on; });
+    el('progress').textContent = on ? text || '' : '';
+  }
+
+  // Runs one action with the buttons off, and shows its error.
+  function action(text, work) {
+    show('error', false);
+    busy(true, text);
+    return work().catch(fail).then(function () { busy(false); });
+  }
+
+  function render(state) {
+    show('setup', !state.hasKey);
+    show('ask', state.hasKey);
+    el('range').textContent = state.selection || 'No cells selected';
+  }
+
+  // Text with its https links made clickable. The answer never becomes HTML.
+  function showText(node, text) {
+    node.textContent = '';
+    text.split(/(https:\/\/[^\s<>"')\]]+[^\s<>"')\].,;:!?])/).forEach(function (part, i) {
+      if (i % 2) {
+        var link = document.createElement('a');
+        link.href = part;
+        link.rel = 'noopener noreferrer';
+        link.textContent = part;
+        node.appendChild(link);
+      } else {
+        node.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+  function untilDone(reply, deadline) {
+    if (reply.status === 'failed') return Promise.reject(new Error(reply.error));
+    if (reply.status !== 'working') return Promise.resolve(reply);
+    if (Date.now() > deadline) {
+      return Promise.reject(new Error('Toffu is still working after 20 minutes. Look for the answer in your chats at https://toffu.ai.'));
+    }
+    el('progress').textContent = 'Toffu is still working. Keep this panel open.';
+    return wait(POLL_MS)
+      .then(function () { return run('checkAnswer', reply.sessionId); })
+      // Thrown = the panel lost its connection for a moment. The answer is still coming.
+      .catch(function () { return reply; })
+      .then(function (next) { return untilDone(next, deadline); });
+  }
+
+  function write(replace) {
+    return run('writeAnswer', pending.target, pending.answer, replace).then(function (outcome) {
+      show('occupied', !outcome.written);
+      el('occupiedText').textContent = outcome.written ? '' : 'Cell ' + outcome.cell + ' has content.';
+      el('written').textContent = outcome.written ? 'Written to cell ' + outcome.cell + '.' : '';
+    });
+  }
+
+  el('save').onclick = function () {
+    action('', function () {
+      return run('saveKey', el('key').value).then(function (state) { el('key').value = ''; render(state); });
+    });
+  };
+  el('remove').onclick = function () {
+    action('', function () { return run('removeKey').then(function (state) { show('result', false); render(state); }); });
+  };
+  el('refresh').onclick = function () {
+    run('getSelection').then(function (label) { el('range').textContent = label || 'No cells selected'; }, fail);
+  };
+  el('replace').onclick = function () {
+    action('', function () { return write(true); });
+  };
+  el('send').onclick = function () {
+    show('result', false);
+    action('Toffu is reading the cells.', function () {
+      var target, hidden;
+      return run('getSelection')
+        .then(function (label) { el('range').textContent = label || 'No cells selected'; return run('askToffu', el('question').value); })
+        .then(function (reply) { target = reply.target; hidden = reply.hidden; return untilDone(reply, Date.now() + MAX_WAIT_MS); })
+        .then(function (reply) {
+          pending = { answer: reply.answer, target: target };
+          showText(el('answer'), reply.answer);
+          el('notice').textContent = (hidden ? 'Hidden rows and columns were left out: ' + hidden + '. ' : '') + (reply.notice || '');
+          el('written').textContent = '';
+          show('occupied', false);
+          show('result', true);
+          return write(false);
+        });
+    });
+  };
+
+  run('getState').then(render, fail);
+</script>
+</body>
+</html>
