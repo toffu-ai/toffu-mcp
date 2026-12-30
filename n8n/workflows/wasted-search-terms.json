@@ -94,7 +94,7 @@
         0
       ],
       "parameters": {
-        "jsCode": "// send_message answers at once, or says \"working\" and the answer comes later from get_task_result.\nconst reply = $input.first().json.content?.[0]?.text;\nif (!reply || typeof reply !== 'object') {\n  throw new Error('Toffu sent an answer this workflow cannot read: ' + String(reply).slice(0, 300));\n}\nif (reply.success === false) throw new Error('Toffu: ' + (reply.error || 'the request failed'));\nconst working = reply.status === 'working';\nif (working && $runIndex >= 40) throw new Error('Toffu did not finish in 20 minutes. Run the workflow again.');\nif (!working && !String(reply.response || '').trim()) throw new Error('Toffu sent an empty answer.');\nreturn [{ json: { working, sessionId: reply.session_id, report: reply.response || '' } }];"
+        "jsCode": "// send_message answers at once, or says \"working\" and the answer comes later from get_task_result.\nconst reply = $input.first().json.content?.[0]?.text;\nif (!reply || typeof reply !== 'object') {\n  throw new Error('Toffu sent an answer this workflow cannot read: ' + String(reply).slice(0, 300));\n}\nif (reply.success === false) throw new Error('Toffu: ' + (reply.error || 'the request failed'));\nif (/^Not run:/.test(reply.response || '')) throw new Error('Toffu: ' + reply.response);\nconst working = reply.status === 'working';\nif (working && $runIndex >= 40) throw new Error('Toffu did not finish in 20 minutes. Run the workflow again.');\nif (!working && !String(reply.response || '').trim()) throw new Error('Toffu sent an empty answer.');\nreturn [{ json: { working, sessionId: reply.session_id, report: reply.response || '' } }];"
       }
     },
     {

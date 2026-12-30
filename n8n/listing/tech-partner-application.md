@@ -29,7 +29,7 @@ It works in n8n today with no code: we connected it on n8n 3.7.6 with the MCP Cl
 Three workflow templates are ready, all read-only:
 1. A weekly Google Ads and Meta Ads report to Slack, written by an AI agent.
 2. Wasted Google Ads search terms, with suggested negative keywords for a person to review.
-3. A daily alert when spend jumps or stops on any connected ad platform.
+3. A daily alert when spend jumps or stops on the connected ad platforms.
 
 Templates and setup: https://github.com/toffu-ai/toffu-mcp/tree/main/n8n
 Official MCP Registry name: ai.toffu/toffu

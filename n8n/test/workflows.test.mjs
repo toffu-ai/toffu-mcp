@@ -87,8 +87,10 @@ test('spend alert: when no platform could be read, the reason still goes to Slac
 });
 test('spend alert: a cut table is reported as not checked, never as a stop', () => {
   const [{ json }] = spend(rows('google_ads', 100, 0).slice(0, 7), {
-    note: '640 rows total; showing first 500 chronologically; narrow the date range or platforms for the rest' });
-  assert.match(json.alert, /Not checked: there are too many campaigns/);
+    note: '640 rows total; showing first 500 chronologically; narrow the date range or platforms for the rest',
+    failures: [{ platform: 'meta_ads', error: 'reconnect' }] });
+  assert.match(json.alert, /meta_ads\* could not be read: reconnect/);
+  assert.match(json.alert, /not compared: there are too many campaigns/);
   assert.doesNotMatch(json.alert, /down/);
 });
 test('spend alert: an account that failed inside a platform is in the alert', () => {
@@ -96,6 +98,12 @@ test('spend alert: an account that failed inside a platform is in the alert', ()
   const [{ json }] = spend(rows('google_ads', 100, 100), { computed_from: { google_ads: note } });
   assert.match(json.alert, /google_ads\*: some accounts could not be read .*222: no permission/);
   assert.deepEqual(spend(rows('google_ads', 100, 100), { computed_from: { google_ads: '2 of 2 accounts merged (1, 2)' } }), []);
+});
+test('spend alert: a named platform that is not connected is in the alert', () => {
+  assert.match(spend([], { skipped_platforms: ['tiktok_ads'] })[0].json.alert, /tiktok_ads\* was not read/);
+});
+test('spend alert: a platform without a currency shows the amount alone', () => {
+  assert.doesNotMatch(spend(rows('kway', 100, 300, null))[0].json.alert, /null/);
 });
 test('spend alert: a failed call stops the workflow', () => {
   assert.throws(() => runCode(SPEND, 'Find unusual spend', { success: false, error: 'no access' }, { settings }), /no access/);
@@ -113,6 +121,7 @@ test('search terms: a finished answer goes on, a running one waits', () => {
 test('search terms: an error, an empty answer and a run over 20 minutes stop the workflow', () => {
   assert.throws(() => answer({ success: false, error: 'out of credits' }), /out of credits/);
   assert.throws(() => answer({ success: true, response: ' ' }), /empty answer/);
+  assert.throws(() => answer({ success: true, response: 'Not run: this prompt repeats' }), /Not run/);
   assert.throws(() => answer('<html>'), /cannot read/);
   assert.throws(() => answer({ success: true, status: 'working', session_id: 's' }, 40), /20 minutes/);
 });
