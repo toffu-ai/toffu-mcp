@@ -37,7 +37,8 @@ Good to know:
 - `query_campaign_performance` returns at most 500 daily rows (one for each campaign and day) and reads up to
   10 accounts for each platform. `daily-spend-alert.json` tells you in Slack when the rows did not fit (about 60
   active campaigns); then set `platforms` to fewer platforms.
-- Outbrain gives no daily data, so the spend alert cannot check it.
+- Outbrain and IDX give no daily data, so the spend alert cannot check them.
+- In an agency workspace, name the platforms that only your client workspaces connect. `all` does not include them.
 - If you give an AI agent all the tools of the server, it also gets the tools that propose and
   apply changes. In an unattended workflow, use **Tools to Include > Selected** and pick the read
   tools only.
