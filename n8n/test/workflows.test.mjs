@@ -80,6 +80,23 @@ test('spend alert: a platform that could not be read is in the alert', () => {
   const [{ json }] = spend([], { failures: [{ platform: 'meta_ads', reason: 'reconnect' }] });
   assert.match(json.alert, /meta_ads\* could not be read: reconnect/);
 });
+test('spend alert: when no platform could be read, the reason still goes to Slack', () => {
+  const [{ json }] = spend([], { success: false, date_range: undefined, error: 'No supported ad platforms connected for this query',
+    failures: [{ platform: 'google_ads', error: 'reconnect' }] });
+  assert.match(json.alert, /google_ads\* could not be read: reconnect/);
+});
+test('spend alert: a cut table is reported as not checked, never as a stop', () => {
+  const [{ json }] = spend(rows('google_ads', 100, 0).slice(0, 7), {
+    note: '640 rows total; showing first 500 chronologically; narrow the date range or platforms for the rest' });
+  assert.match(json.alert, /Not checked: there are too many campaigns/);
+  assert.doesNotMatch(json.alert, /down/);
+});
+test('spend alert: an account that failed inside a platform is in the alert', () => {
+  const note = '1 of 2 accounts merged (111); failed: 222: no permission';
+  const [{ json }] = spend(rows('google_ads', 100, 100), { computed_from: { google_ads: note } });
+  assert.match(json.alert, /google_ads\*: some accounts could not be read .*222: no permission/);
+  assert.deepEqual(spend(rows('google_ads', 100, 100), { computed_from: { google_ads: '2 of 2 accounts merged (1, 2)' } }), []);
+});
 test('spend alert: a failed call stops the workflow', () => {
   assert.throws(() => runCode(SPEND, 'Find unusual spend', { success: false, error: 'no access' }, { settings }), /no access/);
   assert.throws(() => runCode(SPEND, 'Find unusual spend', 'Bad gateway', { settings }), /Bad gateway/);
