@@ -1,0 +1,246 @@
+{
+  "name": "Post a weekly Google Ads and Meta Ads report to Slack with Toffu MCP",
+  "nodes": [
+    {
+      "id": "5bf8299b-1984-5dc9-9cf4-97718691e5dc",
+      "name": "Every Monday at 8:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "34b931a6-0097-504c-a52d-8f6880b105ce",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d8d33427-62d6-5893-8f00-57d1f9c49725",
+              "name": "slackChannel",
+              "type": "string",
+              "value": "#marketing"
+            },
+            {
+              "id": "8489662d-2a84-558b-bc7d-e1153ce8812c",
+              "name": "goal",
+              "type": "string",
+              "value": "Purchases at the lowest cost per conversion"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a46abb1f-9827-515d-86c2-fc472b574098",
+      "name": "Write the weekly report",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write the weekly paid ads report.\n\nThis week: {{ $now.minus({ days: 7 }).toFormat('yyyy-MM-dd') }} to {{ $now.minus({ days: 1 }).toFormat('yyyy-MM-dd') }}\nPrevious week: {{ $now.minus({ days: 14 }).toFormat('yyyy-MM-dd') }} to {{ $now.minus({ days: 8 }).toFormat('yyyy-MM-dd') }}\n\nCall query_campaign_performance four times: platforms [\"google_ads\"] for this week and for the previous week, then platforms [\"meta_ads\"] for this week and for the previous week.\n\nWhat counts as a good result for this business: {{ $json.goal }}",
+        "options": {
+          "systemMessage": "You write a short weekly ads report for a marketing team. It is posted to Slack as it is.\n\nNumbers:\n- Use only numbers that the tool returned. For each platform and week, take spend, clicks and conversions from totals_by_currency. Never add numbers of different currencies together.\n- Cost per conversion = spend / conversions. When conversions is 0, write \"no conversions\".\n- Change = (this week - previous week) / previous week, as a whole percent. When the previous week is 0, write \"new\".\n- When a platform is in failures, write its reason and do not guess its numbers. When a computed_from note says that accounts failed or were left out, say that their numbers are missing.\n- For Meta, conversions counts purchases only. When the goal is another result (such as leads), find its action type in conversions_by_action, call Meta again for both weeks with conversion_events set to that one type, and use those numbers. Say which result you counted. When a platform has no rows or no spend, write \"no spend\".\n\nFormat, in Slack mrkdwn (*bold* with one asterisk, no headings, no tables):\n*Weekly ads report, <this week's dates>*\nOne line for each platform: spend, conversions and cost per conversion, each with its change.\n*What moved:* up to 3 bullets, each names one campaign and its numbers.\n*Look at next:* 1 or 2 bullets.\n\nWrite the report only. Change nothing in the ad accounts.",
+          "maxIterations": 12
+        }
+      }
+    },
+    {
+      "id": "8d461d8c-7863-5489-857a-24dc7c4c0519",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        220
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-5.4"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1496b12c-76ed-5931-aa19-46c1af6adbb1",
+      "name": "Toffu ad data",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "https://mcp.toffu.ai/mcp",
+        "authentication": "mcpOAuth2Api",
+        "include": "selected",
+        "includeTools": [
+          "query_campaign_performance"
+        ],
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "aa425a17-3a32-5495-a5cb-612731f0605b",
+      "name": "Post the report",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        860,
+        0
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.slackChannel }}"
+        },
+        "text": "={{ $json.output }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "mrkdwn": true
+        }
+      }
+    },
+    {
+      "id": "afd73a45-dcec-589b-815f-bb0f2c971ae1",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -160
+      ],
+      "parameters": {
+        "content": "### How it works\nThis workflow is for marketing teams and agencies that run Google Ads and Meta Ads and want one weekly summary in Slack.\n\nEvery Monday an AI agent reads the last 7 full days and the 7 days before them from both platforms. It reads through Toffu's MCP server, so one sign-in covers both ad platforms. It writes spend, conversions and cost per conversion for each platform with the weekly change, names the campaigns that moved, and posts the report to Slack.\n\nThe agent gets one read-only tool, so it cannot change your ads. If a platform needs a new sign-in, the report says so.\n\n### Setup\n1. Create a Toffu account at toffu.ai and connect Google Ads and Meta Ads.\n2. In **Toffu ad data**, create an **MCP OAuth2** credential with the server URL `https://mcp.toffu.ai/mcp`, then select **Connect** and choose your workspace.\n3. Add your OpenAI and Slack credentials. Invite the Slack app to the channel.\n4. In **Settings**, set `slackChannel` and `goal`.\n5. Run it once and compare the numbers with your ad accounts.\n\n### Customization\nChange the platforms in the prompt, for example to `linkedin_ads` or `tiktok_ads`. AI writes the text, so check a number before you act on it.",
+        "width": 460,
+        "height": 640
+      }
+    },
+    {
+      "id": "ef4b53ef-4092-5b81-aae9-0524dabeb761",
+      "name": "Section 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -160
+      ],
+      "parameters": {
+        "content": "## Schedule and settings\nSet the Slack channel and what a good result means for you.",
+        "width": 420,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "c560677a-e1e3-5a2e-b58d-a43f2823d52c",
+      "name": "Section 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -160
+      ],
+      "parameters": {
+        "content": "## Read the ads and write the report\nTwo weeks from each platform, then one Slack message.",
+        "width": 640,
+        "height": 560,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday at 8:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Write the weekly report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write the weekly report",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Toffu ad data": {
+      "ai_tool": [
+        [
+          {
+            "node": "Write the weekly report",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the weekly report": {
+      "main": [
+        [
+          {
+            "node": "Post the report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
