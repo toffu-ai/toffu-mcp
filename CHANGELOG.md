@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## n8n workflow templates (2026-12-30)
+
+- Three read-only n8n workflows and the setup steps for n8n's MCP nodes (`n8n/`):
+  a weekly Google and Meta report, wasted search terms, and a daily spend alert.
+
 ## Google Sheets add-on 1.0.0 (not published)
 
 - First version of the add-on (`google-sheets-addon/`): ask Toffu about the

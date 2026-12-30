@@ -1,0 +1,350 @@
+{
+  "name": "Find wasted Google Ads search terms and suggest negative keywords with Toffu MCP",
+  "nodes": [
+    {
+      "id": "8099dd57-94bf-556b-ab46-894b2a8a9989",
+      "name": "Every Monday at 9:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "57b32f07-b941-5274-9e78-247342845df8",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d8d33427-62d6-5893-8f00-57d1f9c49725",
+              "name": "slackChannel",
+              "type": "string",
+              "value": "#marketing"
+            },
+            {
+              "id": "2032990a-3d05-5508-8127-61f0791446bd",
+              "name": "lookbackDays",
+              "type": "number",
+              "value": 30
+            },
+            {
+              "id": "c61e9722-0f8a-5037-9618-f8e711017d93",
+              "name": "minSpend",
+              "type": "number",
+              "value": 20
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4422d9ae-8eeb-55b5-a6c1-d010d35d301a",
+      "name": "Ask Toffu for wasted terms",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "https://mcp.toffu.ai/mcp",
+        "authentication": "mcpOAuth2Api",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "send_message"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ message: \"Find wasted search terms in our Google Ads account. Read the search terms report for the last \" + $json.lookbackDays + \" full days. List the search terms that spent at least \" + $json.minSpend + \" (account currency) and had 0 conversions, highest spend first, 15 at most. For each: the search term, its campaign, spend, clicks, and the negative keyword you suggest with its match type. Leave out our own brand name and any term that converts in another campaign. First line: the total spend of the terms in the list. If no term qualifies, write only: No wasted search terms. Read only: change nothing. Answer in plain text for Slack, one line per term, no table, and no offer of more work at the end.\", session_id: \"new\" }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "871dc2ac-576d-5678-b53c-d3ffa896c28e",
+      "name": "Read the answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// send_message answers at once, or says \"working\" and the answer comes later from get_task_result.\nconst reply = $input.first().json.content?.[0]?.text;\nif (!reply || typeof reply !== 'object') {\n  throw new Error('Toffu sent an answer this workflow cannot read: ' + String(reply).slice(0, 300));\n}\nif (reply.success === false) throw new Error('Toffu: ' + (reply.error || 'the request failed'));\nconst working = reply.status === 'working';\nif (working && $runIndex >= 40) throw new Error('Toffu did not finish in 20 minutes. Run the workflow again.');\nif (!working && !String(reply.response || '').trim()) throw new Error('Toffu sent an empty answer.');\nreturn [{ json: { working, sessionId: reply.session_id, report: reply.response || '' } }];"
+      }
+    },
+    {
+      "id": "e7a97471-516c-5a08-961b-fe0fcac7040f",
+      "name": "Still working?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1d022452-4f92-5b2d-910e-d02b360d4bfa",
+              "leftValue": "={{ $json.working }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "087af9aa-8626-5e06-aa1d-db9eb8f78539",
+      "name": "Wait 30 seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        920,
+        240
+      ],
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "1212de4a-24ce-5471-b4cf-cbd8ff3e4124",
+      "name": "Get the finished answer",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        700,
+        240
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "https://mcp.toffu.ai/mcp",
+        "authentication": "mcpOAuth2Api",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "get_task_result"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ session_id: $json.sessionId }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "3f8bf053-a41e-50a2-a22a-a5bc04a86fcb",
+      "name": "Post the search terms",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.slackChannel }}"
+        },
+        "text": "=*Wasted search terms, last {{ $('Settings').first().json.lookbackDays }} days*\n{{ $json.report }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "mrkdwn": true
+        }
+      }
+    },
+    {
+      "id": "a9a45f32-a09d-50be-8d29-a7df68bb295e",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -160
+      ],
+      "parameters": {
+        "content": "### How it works\nThis workflow is for people who manage Google Ads search campaigns and want to stop paying for searches that never convert.\n\nOnce a week it asks Toffu, an AI marketing agent with an MCP server, to read the search terms report. Toffu lists the terms that spent more than your limit with no conversions, and suggests a negative keyword and match type for each. The list goes to Slack for a person to review. The workflow adds no negative keywords by itself.\n\nA large account can take a few minutes. The workflow then checks for the answer every 30 seconds, for up to 20 minutes, and fails with a clear error if there is none.\n\n### Setup\n1. Create a Toffu account at toffu.ai and connect Google Ads.\n2. In **Ask Toffu for wasted terms**, create an **MCP OAuth2** credential with the server URL `https://mcp.toffu.ai/mcp`, then select **Connect**. Use the same credential in **Get the finished answer**.\n3. Add your Slack credential and invite the Slack app to the channel.\n4. In **Settings**, set `slackChannel`, `lookbackDays` and `minSpend` (in the currency of the ad account).\n\n### Customization\nEdit the message in **Ask Toffu for wasted terms**, for example to look at one campaign. Each run uses Toffu credits, because an AI agent does the analysis.",
+        "width": 460,
+        "height": 660
+      }
+    },
+    {
+      "id": "b650452f-228f-562d-a5bf-304d6b94c1d3",
+      "name": "Section 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -160
+      ],
+      "parameters": {
+        "content": "## Schedule and settings\nHow many days to read, and the spend from which a term counts as waste.",
+        "width": 420,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "725d5034-3475-51ab-b6ba-36370e7fa76f",
+      "name": "Section 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -160
+      ],
+      "parameters": {
+        "content": "## Ask, then wait for the answer\nShort jobs answer at once. Long ones are collected every 30 seconds.",
+        "width": 720,
+        "height": 580,
+        "color": 7
+      }
+    },
+    {
+      "id": "1b4a9369-b093-5a40-a06c-32163ed86b99",
+      "name": "Section 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        -160
+      ],
+      "parameters": {
+        "content": "## Send for review\nA person decides which negatives to add.",
+        "width": 280,
+        "height": 340,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Every Monday at 9:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Ask Toffu for wasted terms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Toffu for wasted terms": {
+      "main": [
+        [
+          {
+            "node": "Read the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the answer": {
+      "main": [
+        [
+          {
+            "node": "Still working?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still working?": {
+      "main": [
+        [
+          {
+            "node": "Wait 30 seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post the search terms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30 seconds": {
+      "main": [
+        [
+          {
+            "node": "Get the finished answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the finished answer": {
+      "main": [
+        [
+          {
+            "node": "Read the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

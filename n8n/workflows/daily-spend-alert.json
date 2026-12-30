@@ -1,0 +1,245 @@
+{
+  "name": "Alert Slack when ad spend jumps or stops on any ad platform with Toffu MCP",
+  "nodes": [
+    {
+      "id": "70b3103e-b7a9-5056-9f77-6f3bc3d8cbdb",
+      "name": "Every day at 9:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4af6723a-ba3d-5890-a79e-05b591ccfdf0",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d8d33427-62d6-5893-8f00-57d1f9c49725",
+              "name": "slackChannel",
+              "type": "string",
+              "value": "#marketing"
+            },
+            {
+              "id": "62c4f36b-b42d-516a-9a31-efb4d90d880f",
+              "name": "platforms",
+              "type": "string",
+              "value": "all"
+            },
+            {
+              "id": "b2ec4ced-676f-5422-8b7b-8a03171b3e8c",
+              "name": "risePercent",
+              "type": "number",
+              "value": 50
+            },
+            {
+              "id": "097d82aa-3479-5277-8b98-0116d072ea95",
+              "name": "dropPercent",
+              "type": "number",
+              "value": 50
+            },
+            {
+              "id": "c0a5e750-3d3e-51fc-989c-07da7b0f92f9",
+              "name": "minDailySpend",
+              "type": "number",
+              "value": 10
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "12f1d253-42fa-5d6d-9e14-7a291ce05895",
+      "name": "Read daily spend",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "https://mcp.toffu.ai/mcp",
+        "authentication": "mcpOAuth2Api",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "query_campaign_performance"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ start_date: $now.minus({ days: 8 }).toFormat('yyyy-MM-dd'), end_date: $now.minus({ days: 1 }).toFormat('yyyy-MM-dd'), time_increment: '1', ...($json.platforms === 'all' ? {} : { platforms: $json.platforms.split(',').map((p) => p.trim()) }) }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "3d84e9fd-7cbf-596d-9943-826b2f44a382",
+      "name": "Find unusual spend",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// One alert line for each platform whose spend yesterday is far from its average of the 7 days before.\nconst s = $('Settings').first().json;\nconst reply = $input.first().json.content?.[0]?.text;\nif (!reply || typeof reply !== 'object' || reply.success === false) {\n  throw new Error('Toffu could not read the ad accounts: ' + (reply?.error || String(reply).slice(0, 300)));\n}\nconst { start, end: yesterday } = reply.date_range;\nconst groups = {};\nfor (const row of reply.rows || []) {\n  const key = `${row.platform}|${row.currency}`; // never add two currencies together\n  const g = (groups[key] ??= { platform: row.platform, currency: row.currency, yesterday: 0, before: 0 });\n  if (row.date_start === yesterday) g.yesterday += Number(row.spend) || 0;\n  else g.before += Number(row.spend) || 0;\n}\nconst lines = [];\nfor (const g of Object.values(groups)) {\n  const average = g.before / 7; // a day with no row is a day with no spend\n  if (Math.max(average, g.yesterday) < s.minDailySpend) continue;\n  const change = average > 0 ? ((g.yesterday - average) / average) * 100 : Infinity;\n  if (change < s.risePercent && change > -s.dropPercent) continue;\n  const money = (n) => `${n.toFixed(2)} ${g.currency}`;\n  const what = average > 0 ? `${change > 0 ? 'up' : 'down'} ${Math.abs(Math.round(change))}%` : 'new spend';\n  lines.push(`• *${g.platform}*: ${money(g.yesterday)} yesterday, ${what} (7-day average ${money(average)})`);\n}\nfor (const f of reply.failures || []) {\n  lines.push(`• *${f.platform || 'A platform'}* could not be read: ${f.reason || f.error || JSON.stringify(f)}`);\n}\nif (!lines.length) return []; // nothing unusual: no message\nreturn [{ json: { alert: `*Ad spend alert, ${yesterday}*\\n${lines.join('\\n')}`, start, yesterday } }];"
+      }
+    },
+    {
+      "id": "d28be351-ab59-5e3d-8384-2405ffa23577",
+      "name": "Post the alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.slackChannel }}"
+        },
+        "text": "={{ $json.alert }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "mrkdwn": true
+        }
+      }
+    },
+    {
+      "id": "772b188e-7f8f-594b-9aff-80647f5d590f",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -160
+      ],
+      "parameters": {
+        "content": "### How it works\nThis workflow is for teams that run ads on more than one platform and want to know the next morning when spend jumps, or when ads stop.\n\nEach morning it reads the daily spend of every ad platform connected in Toffu (such as Google, Meta, LinkedIn, TikTok and Microsoft) with one MCP call. It compares yesterday with the average of the 7 days before, for each platform and currency. A change above your limits goes to Slack. A quiet day sends nothing. A platform that could not be read is in the alert too, so a lost connection does not look like a quiet day.\n\nNo AI model is used: the comparison is plain code.\n\n### Setup\n1. Create a Toffu account at toffu.ai and connect your ad platforms.\n2. In **Read daily spend**, create an **MCP OAuth2** credential with the server URL `https://mcp.toffu.ai/mcp`, then select **Connect**.\n3. Add your Slack credential and invite the Slack app to the channel.\n4. In **Settings**, set `slackChannel`, the rise and drop limits in percent, and `minDailySpend`. Smaller amounts are ignored, in each account's own currency.\n\n### Customization\nTo check only some platforms, set `platforms` to a list such as `google_ads,meta_ads`. Set the workflow time zone to the one of your ad accounts. Platforms can correct yesterday's spend during the day, so run it later for steadier numbers.",
+        "width": 460,
+        "height": 620
+      }
+    },
+    {
+      "id": "21692fc7-d750-5f67-a0ea-60ea656f733f",
+      "name": "Section 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -160
+      ],
+      "parameters": {
+        "content": "## Schedule and settings\nHow big a change must be before it is worth a message.",
+        "width": 420,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "878f2f64-b282-5ee3-a496-3e261b6718f0",
+      "name": "Section 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -160
+      ],
+      "parameters": {
+        "content": "## Read and compare\nYesterday against the average of the 7 days before.",
+        "width": 460,
+        "height": 340,
+        "color": 7
+      }
+    },
+    {
+      "id": "b0b07a2c-6b5e-5c1d-b8af-68258c61b165",
+      "name": "Section 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -160
+      ],
+      "parameters": {
+        "content": "## Alert\nRuns only when something is unusual.",
+        "width": 280,
+        "height": 340,
+        "color": 7
+      }
+    }
+  ],
+  "connections": {
+    "Every day at 9:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Read daily spend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read daily spend": {
+      "main": [
+        [
+          {
+            "node": "Find unusual spend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find unusual spend": {
+      "main": [
+        [
+          {
+            "node": "Post the alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

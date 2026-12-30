@@ -77,6 +77,12 @@ Then run `/mcp`, select the Toffu server (marked `[Auth Needed]`), choose
 **Authenticate**, finish the sign-in in your browser and paste the code back
 into the terminal.
 
+### n8n
+
+n8n's **MCP Client Tool** and **MCP Client** nodes connect to
+`https://mcp.toffu.ai/mcp` with **MCP OAuth2**. Setup steps and three workflow
+templates (weekly report, wasted search terms, spend alert) are in [`n8n/`](n8n/README.md).
+
 ### Gemini and Gemini Enterprise
 
 `.gemini-plugin/plugin.json` packages the Toffu server (`.mcp.json`) and the 16
