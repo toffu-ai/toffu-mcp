@@ -35,13 +35,13 @@ free until the first of these:
 
 A tool result carries a notice on day 4 and on day 5. From the next day of use,
 reads, live changes and `send_message` do not run. They return
-`"status": "plan_required"` with a message on how to continue: buy credits or a
-plan, or in some workspaces sign in for more free credits. Show it to the user
-and do not retry in a loop. Free credits that are left after the 5 days no
-longer count.
+`"status": "plan_required"` with a message on how to pay. Show it to the user and
+do not retry in a loop. Free credits that are left after the 5 days no longer
+count.
 
 When the credits run out first, the same answer comes for reads and
-`send_message`. Live changes usually keep working until the 5 days are used; in
+`send_message`; in some workspaces it offers more free credits for signing in to
+Toffu. Live changes usually keep working until the 5 days are used; in
 some workspaces that Claude creates, a change uses credits and stops then too.
 
 A workspace that a person created on toffu.ai has no 5-day limit. It uses the
