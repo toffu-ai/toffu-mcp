@@ -1,0 +1,13 @@
+identity:
+  name: get_account_context
+  author: toffu-ai
+  label:
+    en_US: Get Account Context
+description:
+  human:
+    en_US: The connected ad accounts and the rules the account owner set in Toffu (conversion events, targets, currency). Read-only.
+  llm: Returns the workspace's connected ad accounts (platform and account id) and its standing rules for analysis (conversion events, targets, currency, scope). Call it first to learn which platforms and account ids exist. Read-only.
+parameters: []
+extra:
+  python:
+    source: tools/get_account_context.py

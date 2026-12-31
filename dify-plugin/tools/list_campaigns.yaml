@@ -1,0 +1,40 @@
+identity:
+  name: list_campaigns
+  author: toffu-ai
+  label:
+    en_US: List Campaigns
+description:
+  human:
+    en_US: List the campaigns on one connected ad platform, with ids, names and status. Read-only.
+  llm: Lists campaigns (id, name, status) on one connected ad platform. Read-only. Use the campaign ids it returns in propose_campaign_update.
+parameters:
+  - name: platform
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Platform
+    human_description:
+      en_US: "One of: google_ads, meta_ads, linkedin_ads, bing_ads (Microsoft), tiktok_ads, pinterest_ads, reddit_ads, twitter_ads (X), dv360."
+    llm_description: "One of: google_ads, meta_ads, linkedin_ads, bing_ads (Microsoft), tiktok_ads, pinterest_ads, reddit_ads, twitter_ads (X), dv360."
+  - name: account_id
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Account ID
+    human_description:
+      en_US: The ad account. Needed only when the workspace has several on this platform.
+    llm_description: The ad account id from get_account_context. Needed only when the workspace has several accounts on this platform.
+  - name: status
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Status
+    human_description:
+      en_US: Only campaigns with this status, for example ACTIVE or PAUSED.
+    llm_description: Optional status filter in the platform's own words, for example ACTIVE, ENABLED or PAUSED.
+extra:
+  python:
+    source: tools/list_campaigns.py

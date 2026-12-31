@@ -1,0 +1,22 @@
+identity:
+  name: apply_change
+  author: toffu-ai
+  label:
+    en_US: Apply Change
+description:
+  human:
+    en_US: Run a change that Propose Campaign Update staged, after you confirm its preview. Changes need "Allow changes from connected clients" on in Toffu AI Settings.
+  llm: Runs a proposal from propose_campaign_update in the ad account. Call it ONLY after the user has seen that proposal's preview and confirmed it. Proposals expire after 1 hour. Returns the result. An applied change has no undo; to revert, propose the opposite change.
+parameters:
+  - name: proposal_id
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Proposal ID
+    human_description:
+      en_US: The proposal_id that Propose Campaign Update returned.
+    llm_description: The proposal_id returned by propose_campaign_update, for a preview the user confirmed.
+extra:
+  python:
+    source: tools/apply_change.py
