@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## README: what is free (2026-12-31)
+
+- `README.md` and `claude-directory/README.md` say what a workspace that an
+  assistant creates gets free, and what a client sees when the free use ends.
+
 ## n8n workflow templates (2026-12-30)
 
 - Three read-only n8n workflows and the setup steps for n8n's MCP nodes (`n8n/`):

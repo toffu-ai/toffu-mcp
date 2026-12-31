@@ -22,6 +22,31 @@ curl -X POST https://mcp.toffu.ai/agent/signup \
 The response includes `api_key` and `company_id`. Pass a real `email` to make
 the account claimable by a human later.
 
+## Cost
+
+A workspace that an agent or assistant creates (with the call above, or when it
+first connects by OAuth) needs no card. It starts with free credits and stays
+free until the first of these:
+
+- the free credits run out. A read costs 2 credits; a `send_message` task costs
+  more, depending on its size.
+- it was used on 5 different days (UTC). A day counts only when a read, a live
+  change or a `send_message` task succeeded.
+
+A tool result carries a notice on day 4 and on day 5. From the next day of use,
+reads, live changes and `send_message` do not run. They return
+`"status": "plan_required"` with a message on how to continue: buy credits or a
+plan, or in some workspaces sign in for more free credits. Show it to the user
+and do not retry in a loop. Free credits that are left after the 5 days no
+longer count.
+
+When the credits run out first, the same answer comes for reads and
+`send_message`. Live changes usually keep working until the 5 days are used; in
+some workspaces that Claude creates, a change uses credits and stops then too.
+
+A workspace that a person created on toffu.ai has no 5-day limit. It uses the
+credits of its own plan: https://toffu.ai/pricing
+
 ## Connect
 
 Add Toffu as an MCP server in your client with the key as a Bearer token, then
