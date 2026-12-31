@@ -69,7 +69,12 @@ other ad platforms you connect in Toffu.
   workspace does. In a workspace created when Claude first connects,
   it is on from the start.
 
-Toffu needs an account, which the sign-in can create. Plans and credits:
+Toffu needs an account, which the sign-in can create. A workspace created when
+Claude first connects starts free, with no card, until its free credits run out
+or it has been used on 5 different days, whichever comes first. After that,
+reports and new tasks need paid credits or a plan. So do live changes once the 5
+days are used, or once the credits run out in a workspace where a change uses
+credits. Plans and credits:
 https://toffu.ai/pricing
 
 [Support](https://toffu.ai/support) · [Privacy](https://toffu.ai/privacy) · [Terms](https://toffu.ai/terms)
